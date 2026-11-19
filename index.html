@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventaris Aplikasi — UI/UX Prototype</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">IA</div>
+        <div><strong>Inventaris Aplikasi</strong><small>Application Management</small></div>
+      </div>
+
+      <div class="nav-label">MENU UTAMA</div>
+      <a class="nav-item active" href="#"><span class="nav-icon">▦</span>Dashboard</a>
+      <a class="nav-item" href="#"><span class="nav-icon">▤</span>Inventaris Aplikasi</a>
+
+      <div class="nav-label">PENGELOLAAN DATA</div>
+      <details class="nav-group" open>
+        <summary><span><span class="nav-icon">▧</span>Master Data</span><span class="chevron">⌄</span></summary>
+        <a class="sub-item" href="#">Klien / Instansi</a>
+        <a class="sub-item" href="#">Kategori Aplikasi</a>
+        <a class="sub-item" href="#">Teknologi</a>
+        <a class="sub-item" href="#">Status Aplikasi</a>
+      </details>
+
+      <div class="nav-label">ADMINISTRASI</div>
+      <a class="nav-item" href="#"><span class="nav-icon">♙</span>Manajemen Pengguna</a>
+      <a class="nav-item" href="#"><span class="nav-icon">⚙</span>Pengaturan</a>
+
+      <div class="sidebar-bottom">
+        <div class="help-card"><strong>Butuh bantuan?</strong><small>Lihat panduan penggunaan aplikasi.</small><a href="#">Buka panduan →</a></div>
+        <div class="profile"><div class="avatar">AD</div><div><strong>Administrator</strong><small>Super Admin</small></div><span class="more">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">Dashboard <span>/</span> Inventaris Aplikasi</div>
+        <div class="top-actions"><span class="top-icon">?</span><span class="top-icon">♧</span><div class="avatar small">AD</div></div>
+      </header>
+
+      <section class="page-heading">
+        <div><p class="eyebrow">PENGELOLAAN ASET DIGITAL</p><h1>Inventaris Aplikasi</h1><p class="muted">Kelola dan pantau seluruh aplikasi yang dimiliki perusahaan.</p></div>
+        <button class="primary-button">＋ Tambah Aplikasi</button>
+      </section>
+
+      <section class="stats">
+        <article class="stat-card"><span>Total Aplikasi</span><strong>128</strong><small class="positive">↑ 8 bulan ini</small></article>
+        <article class="stat-card"><span>Aplikasi Aktif</span><strong>96</strong><small>75% dari total</small></article>
+        <article class="stat-card"><span>Dalam Pengembangan</span><strong>22</strong><small>17% dari total</small></article>
+        <article class="stat-card"><span>Nonaktif</span><strong>10</strong><small>8% dari total</small></article>
+      </section>
+
+      <section class="content-card">
+        <div class="list-heading"><div><h2>Daftar Aplikasi</h2><p class="muted">Temukan dan kelola data aplikasi.</p></div><button class="outline-button">⇩ Ekspor</button></div>
+
+        <!-- SEARCH -->
+        <div class="toolbar">
+          <label class="search-box">
+            <span class="search-icon">⌕</span>
+           <input
+  type="search"
+  id="appSearch"
+  placeholder="Cari nama aplikasi, klien, PIC, atau teknologi..."
+  aria-label="Cari aplikasi"
+>
+            <kbd>⌘ K</kbd>
+          </label>
+          <button class="outline-button" id="filterButton">＋ Filter</button>
+          <button class="outline-button" id="groupButton">⇅ Grouping</button>
+          <button class="outline-button" id="sortButton">↕ Urutkan</button>
+        </div>
+        
+<!-- FILTER PANEL -->
+<div id="filterPanel" style="display:none; margin-top:12px; padding:16px; border:1px solid #ddd; border-radius:10px;">
+  <label>Kategori:</label>
+  <select id="categoryFilter">
+    <option value="">Semua Kategori</option>
+    <option value="Government">Government</option>
+    <option value="Enterprise">Enterprise</option>
+  </select>
+
+  <label>Teknologi:</label>
+  <select id="technologyFilter">
+    <option value="">Semua Teknologi</option>
+    <option value="Laravel">Laravel</option>
+    <option value="Symfony">Symfony</option>
+    <option value="Vue">Vue</option>
+  </select>
+
+  <label>Status:</label>
+  <select id="statusFilter">
+    <option value="">Semua Status</option>
+    <option value="Aktif">Aktif</option>
+    <option value="Nonaktif">Nonaktif</option>
+  </select>
+
+  <button id="resetFilter">Reset Filter</button>
+</div>
+
+<!-- GROUP PANEL -->
+<div id="groupPanel" style="display:none; margin-top:12px; padding:16px; border:1px solid #ddd; border-radius:10px;">
+  <label>Kelompokkan berdasarkan:</label>
+  <select id="groupSelect">
+    <option value="">Tidak dikelompokkan</option>
+    <option value="3">Kategori</option>
+    <option value="4">Teknologi</option>
+    <option value="6">Status</option>
+  </select>
+</div>
+
+<!-- SORT PANEL -->
+<div id="sortPanel" style="display:none; margin-top:12px; padding:16px; border:1px solid #ddd; border-radius:10px;">
+  <label>Urutkan berdasarkan:</label>
+  <select id="sortSelect">
+    <option value="1">Nama Aplikasi</option>
+    <option value="2">Klien / Instansi</option>
+    <option value="3">Kategori</option>
+    <option value="6">Status</option>
+  </select>
+
+  <select id="sortDirection">
+    <option value="asc">A–Z</option>
+    <option value="desc">Z–A</option>
+  </select>
+</div>
+
+        <div class="filter-area">
+          <div class="filter-row"><span class="filter-caption">Filter aktif:</span><span class="filter-chip">Status: Aktif <button aria-label="Hapus filter status">×</button></span><span class="filter-chip">Kategori: Enterprise <button aria-label="Hapus filter kategori">×</button></span><button class="clear-link">Hapus semua</button></div>
+          <div class="advanced-filter">
+            <div class="filter-title"><strong>Filter lanjutan</strong><span class="muted">Cocokkan semua kondisi (AND)</span></div>
+            <div class="rule-row"><select aria-label="Kolom filter"><option>Status</option><option>Nama Aplikasi</option><option>Kategori</option><option>Klien / Instansi</option><option>Teknologi</option></select><select aria-label="Operator"><option>Sama dengan</option><option>Tidak sama dengan</option><option>Mengandung</option></select><select aria-label="Nilai filter"><option>Aktif</option><option>Dalam Pengembangan</option><option>Nonaktif</option></select><button class="remove-rule" aria-label="Hapus aturan">×</button></div>
+            <div class="filter-footer"><button class="text-button">＋ Tambah aturan</button><button class="primary-button compact">Terapkan Filter</button></div>
+          </div>
+        </div>
+
+        <!-- GROUPING + TABLE -->
+        <div class="table-tools"><div class="group-summary"><strong>Dikelompokkan berdasarkan:</strong><span class="group-chip">Status <button aria-label="Hapus grouping">×</button></span><span class="group-chip">＋ Tambah grouping</span></div><div class="result-count">Menampilkan 1–5 dari 128 aplikasi</div></div>
+        <div class="group-header"><span class="group-caret">⌄</span><strong>Aktif</strong><span class="count-badge">3 aplikasi</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th><input type="checkbox" aria-label="Pilih semua"></th><th>Nama Aplikasi <span class="sort">↕</span></th><th>Klien / Instansi <span class="sort">↕</span></th><th>Kategori</th><th>Teknologi</th><th>PIC</th><th>Status <span class="sort">↕</span></th><th></th></tr></thead>
+            <tbody>
+              <tr><td><input type="checkbox" aria-label="Pilih SIMPEG"></td><td><strong>SIMPEG</strong><small class="cell-sub">Sistem Informasi Kepegawaian</small></td><td>Dinas Komunikasi</td><td><span class="type-tag">Government</span></td><td>Laravel, MySQL</td><td>Andi</td><td><span class="status active-status">Aktif</span></td><td>•••</td></tr>
+              <tr><td><input type="checkbox" aria-label="Pilih E-Office"></td><td><strong>E-Office</strong><small class="cell-sub">Manajemen surat digital</small></td><td>PT Nusantara</td><td><span class="type-tag">Enterprise</span></td><td>Symfony, PostgreSQL</td><td>Budi</td><td><span class="status active-status">Aktif</span></td><td>•••</td></tr>
+              <tr><td><input type="checkbox" aria-label="Pilih SIAKAD"></td><td><strong>SIAKAD</strong><small class="cell-sub">Sistem akademik kampus</small></td><td>Universitas Merdeka</td><td><span class="type-tag">Enterprise</span></td><td>Vue, Laravel</td><td>Citra</td><td><span class="status active-status">Aktif</span></td><td>•••</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="group-header collapsed"><span class="group-caret">›</span><strong>Dalam Pengembangan</strong><span class="count-badge">2 aplikasi</span></div>
+        <div class="pagination"><span>Menampilkan 1–5 dari 128 data</span><div><button disabled>‹</button><button class="current-page">1</button><button>2</button><button>3</button><button>…</button><button>26</button><button>›</button></div></div>
+      </section>
+      <footer>© 2026 Inventaris Aplikasi · UI/UX Prototype</footer>
+    </main>
+  </div>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+  const searchInput = document.getElementById('appSearch');
+  const tableBody = document.querySelector('table tbody');
+
+  // Simpan data asli agar bisa diolah berulang kali.
+  const originalRows = Array.from(tableBody.querySelectorAll('tr'));
+
+  const filterButton = document.getElementById('filterButton');
+  const groupButton = document.getElementById('groupButton');
+  const sortButton = document.getElementById('sortButton');
+
+  const filterPanel = document.getElementById('filterPanel');
+  const groupPanel = document.getElementById('groupPanel');
+  const sortPanel = document.getElementById('sortPanel');
+
+  const categoryFilter = document.getElementById('categoryFilter');
+  const technologyFilter = document.getElementById('technologyFilter');
+  const statusFilter = document.getElementById('statusFilter');
+  const resetFilter = document.getElementById('resetFilter');
+
+  const groupSelect = document.getElementById('groupSelect');
+  const sortSelect = document.getElementById('sortSelect');
+  const sortDirection = document.getElementById('sortDirection');
+
+  function togglePanel(panel) {
+    panel.style.display =
+      panel.style.display === 'none' ? 'block' : 'none';
+  }
+
+  filterButton.addEventListener('click', () => togglePanel(filterPanel));
+  groupButton.addEventListener('click', () => togglePanel(groupPanel));
+  sortButton.addEventListener('click', () => togglePanel(sortPanel));
+
+  function renderTable() {
+    const keyword = searchInput.value.toLowerCase().trim();
+
+    // 1. Search dan Filter
+    let rows = originalRows.filter(row => {
+      const text = row.textContent.toLowerCase();
+
+      const category = row.cells[3].textContent.trim();
+      const technology = row.cells[4].textContent.trim();
+      const status = row.cells[6].textContent.trim();
+
+      return (
+        text.includes(keyword) &&
+        (!categoryFilter.value || category.includes(categoryFilter.value)) &&
+        (!technologyFilter.value || technology.includes(technologyFilter.value)) &&
+        (!statusFilter.value || status.includes(statusFilter.value))
+      );
+    });
+
+    // 2. Sorting
+    const column = Number(sortSelect.value);
+    const direction = sortDirection.value;
+
+    rows.sort((a, b) => {
+      const valueA = a.cells[column].textContent.trim();
+      const valueB = b.cells[column].textContent.trim();
+
+      return direction === 'asc'
+        ? valueA.localeCompare(valueB, 'id')
+        : valueB.localeCompare(valueA, 'id');
+    });
+
+    // 3. Render ulang tabel dan Grouping
+    tableBody.replaceChildren();
+
+    if (!groupSelect.value) {
+      rows.forEach(row => tableBody.appendChild(row));
+    } else {
+      const groupColumn = Number(groupSelect.value);
+      const groups = {};
+
+      rows.forEach(row => {
+        const key = row.cells[groupColumn].textContent.trim();
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(row);
+      });
+
+      Object.keys(groups).sort().forEach(key => {
+        const header = document.createElement('tr');
+        header.className = 'group-header';
+
+        const cell = document.createElement('td');
+        cell.colSpan = 8;
+        cell.textContent = key + ' (' + groups[key].length + ')';
+        cell.style.fontWeight = 'bold';
+        cell.style.background = '#f1f5f9';
+
+        header.appendChild(cell);
+        tableBody.appendChild(header);
+
+        groups[key].forEach(row => tableBody.appendChild(row));
+      });
+    }
+  }
+
+  // Semua fitur memakai fungsi yang sama.
+  searchInput.addEventListener('input', renderTable);
+
+  categoryFilter.addEventListener('change', renderTable);
+  technologyFilter.addEventListener('change', renderTable);
+  statusFilter.addEventListener('change', renderTable);
+
+  groupSelect.addEventListener('change', renderTable);
+  sortSelect.addEventListener('change', renderTable);
+  sortDirection.addEventListener('change', renderTable);
+
+  resetFilter.addEventListener('click', () => {
+    categoryFilter.value = '';
+    technologyFilter.value = '';
+    statusFilter.value = '';
+    renderTable();
+  });
+
+  renderTable();
+});
+
+</script>
+
+</body>
+</html>
