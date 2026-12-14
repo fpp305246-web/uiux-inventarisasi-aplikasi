@@ -1,0 +1,728 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Pengaturan Role dan Hak Akses{% endblock %}
+
+{% block body %}
+<div class="role-page">
+
+    <div class="breadcrumb">
+        <span>Beranda</span>
+        <span>/</span>
+        <strong>Pengaturan Role dan Hak Akses</strong>
+    </div>
+
+    <div class="page-heading">
+        <div>
+            <h1>Role dan Hak Akses</h1>
+            <p>Kelola peran pengguna dan atur hak akses pada sistem inventarisasi aplikasi.</p>
+        </div>
+        <button class="add-button" type="button" onclick="openRoleModal()">
+            + Tambah Role
+        </button>
+    </div>
+
+    <div class="role-summary">
+        <div class="summary-card">
+            <div class="summary-icon purple">♙</div>
+            <div><span>Total Role</span><h2 id="totalRole">2</h2></div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon blue">♧</div>
+            <div><span>Total Modul</span><h2>5</h2></div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon green">✓</div>
+            <div><span>Total Hak Akses</span><h2 id="totalPermission">20</h2></div>
+        </div>
+    </div>
+
+    <div class="role-layout">
+
+        <div class="role-list">
+            <div class="section-heading">
+                <h3>Daftar Role</h3>
+                <span id="roleCount">2 Role</span>
+            </div>
+
+            <button class="role-item active" type="button"
+                    onclick="selectRole(this, 'Administrator')">
+                <span class="role-avatar admin">A</span>
+                <span class="role-info">
+                    <strong>Administrator</strong>
+                    <small>Akses penuh sistem</small>
+                </span>
+                <span class="role-arrow">›</span>
+            </button>
+
+            <button class="role-item" type="button"
+                    onclick="selectRole(this, 'Pengguna')">
+                <span class="role-avatar user">P</span>
+                <span class="role-info">
+                    <strong>Pengguna</strong>
+                    <small>Akses terbatas</small>
+                </span>
+                <span class="role-arrow">›</span>
+            </button>
+        </div>
+
+        <div class="permission-card">
+
+            <div class="permission-heading">
+                <div>
+                    <h3>Pengaturan Hak Akses</h3>
+                    <p>Atur izin akses untuk role <strong id="selectedRole">Administrator</strong>.</p>
+                </div>
+                <div class="role-actions">
+                    <span class="status-badge">Role Aktif</span>
+                    <button type="button" class="delete-role-button"
+                            onclick="deleteSelectedRole()">Hapus Role</button>
+                </div>
+            </div>
+
+            <div class="permission-table-wrap">
+                <table class="permission-table">
+                    <thead>
+                        <tr>
+                            <th>Modul / Halaman</th>
+                            <th>Lihat</th>
+                            <th>Tambah</th>
+                            <th>Edit</th>
+                            <th>Hapus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Dashboard</strong><small>Ringkasan informasi sistem</small></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Inventaris Aplikasi</strong><small>Pengelolaan data aplikasi</small></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Master Data</strong><small>Pengelolaan data referensi</small></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Manajemen Pengguna</strong><small>Pengelolaan akun pengguna</small></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pengaturan</strong><small>Konfigurasi sistem</small></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                            <td><input type="checkbox"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="permission-footer">
+                <span id="permissionStatus">Perubahan hak akses belum disimpan.</span>
+                <button type="button" class="save-button" onclick="savePermissions()">
+                    Simpan Perubahan
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="role-modal" id="roleModal">
+    <div class="modal-card">
+        <div class="modal-heading">
+            <div>
+                <h2>Tambah Role Baru</h2>
+                <p>Masukkan informasi role yang ingin ditambahkan.</p>
+            </div>
+            <button type="button" class="close-modal" onclick="closeRoleModal()">×</button>
+        </div>
+
+        <form id="roleForm">
+            <div class="modal-form-group">
+                <label for="roleName">Nama Role</label>
+                <input type="text" id="roleName" placeholder="Contoh: Supervisor" required>
+            </div>
+
+            <div class="modal-form-group">
+                <label for="roleCode">Kode Role</label>
+                <input type="text" id="roleCode" placeholder="Contoh: ROLE_SUPERVISOR" required>
+            </div>
+
+            <div class="modal-form-group">
+                <label for="roleDescription">Deskripsi</label>
+                <textarea id="roleDescription" rows="3" placeholder="Jelaskan fungsi role ini"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-modal" onclick="closeRoleModal()">Batal</button>
+                <button type="submit" class="save-button">Simpan Role</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.role-page {
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.add-button, .save-button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-button:hover, .save-button:hover {
+    background: #1d4ed8;
+}
+
+.role-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+}
+
+.summary-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 22px;
+}
+
+.purple { background: #f1eaff; color: #7c3aed; }
+.blue { background: #e8f1ff; color: #2563eb; }
+.green { background: #e5f8ef; color: #16a34a; }
+
+.summary-card span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.summary-card h2 {
+    margin: 5px 0 0;
+    font-size: 23px;
+}
+
+.role-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.role-list, .permission-card {
+    min-width: 0;
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+}
+
+.section-heading, .permission-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.section-heading h3, .permission-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.section-heading span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.role-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: white;
+    text-align: left;
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+
+.role-item.active {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.role-avatar {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.admin { background: #dbeafe; color: #2563eb; }
+.user { background: #dcfce7; color: #16a34a; }
+
+.role-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.role-info strong { font-size: 13px; }
+.role-info small { color: #64748b; font-size: 11px; }
+.role-arrow { margin-left: auto; color: #94a3b8; font-size: 22px; }
+
+.permission-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 7px 0 0;
+}
+
+.permission-heading p strong {
+    color: #2563eb;
+}
+
+.role-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.status-badge {
+    padding: 6px 10px;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.delete-role-button {
+    padding: 8px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-role-button:hover {
+    background: #fee2e2;
+}
+
+.permission-table-wrap {
+    overflow-x: auto;
+}
+
+.permission-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+.permission-table th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.permission-table th, .permission-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf0f5;
+    text-align: center;
+}
+
+.permission-table th:first-child,
+.permission-table td:first-child {
+    text-align: left;
+}
+
+.permission-table td strong, .permission-table td small {
+    display: block;
+}
+
+.permission-table td strong { font-size: 13px; }
+
+.permission-table td small {
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.permission-table input {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.permission-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #edf0f5;
+}
+
+.permission-footer span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.role-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, .55);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.role-modal.show { display: flex; }
+
+.modal-card {
+    width: 100%;
+    max-width: 500px;
+    background: white;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+
+.modal-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+}
+
+.modal-heading h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+}
+
+.modal-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.close-modal {
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.modal-form-group { margin-bottom: 18px; }
+
+.modal-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.modal-form-group input,
+.modal-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.modal-form-group input:focus,
+.modal-form-group textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.cancel-modal {
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+    .role-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .role-summary { grid-template-columns: 1fr; }
+    .page-heading, .permission-footer, .permission-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .role-actions { flex-wrap: wrap; }
+    .modal-card { padding: 20px; }
+}
+</style>
+
+<script>
+const rolePermissions = {
+    Administrator: [
+        [true, false, false, false],
+        [true, true, true, true],
+        [true, true, true, true],
+        [true, true, true, true],
+        [true, true, true, true]
+    ],
+    Pengguna: [
+        [true, false, false, false],
+        [true, false, false, false],
+        [true, false, false, false],
+        [false, false, false, false],
+        [false, false, false, false]
+    ]
+};
+
+let selectedRoleName = 'Administrator';
+
+function selectRole(button, roleName) {
+    document.querySelectorAll('.role-item').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    button.classList.add('active');
+    selectedRoleName = roleName;
+
+    document.getElementById('selectedRole').textContent = roleName;
+    updatePermissions();
+    updateStatus('Hak akses ' + roleName + ' ditampilkan.');
+}
+
+function updatePermissions() {
+    const rows = document.querySelectorAll('.permission-table tbody tr');
+    const permissions = rolePermissions[selectedRoleName];
+
+    rows.forEach((row, rowIndex) => {
+        row.querySelectorAll('input[type="checkbox"]').forEach((checkbox, columnIndex) => {
+            checkbox.checked = permissions[rowIndex][columnIndex];
+        });
+    });
+}
+
+function updateStatus(message) {
+    document.getElementById('permissionStatus').textContent = message;
+}
+
+document.querySelector('.permission-table').addEventListener('change', function(event) {
+    if (!event.target.matches('input[type="checkbox"]')) return;
+
+    const rows = Array.from(document.querySelectorAll('.permission-table tbody tr'));
+    const row = event.target.closest('tr');
+    const rowIndex = rows.indexOf(row);
+    const columnIndex = Array.from(row.querySelectorAll('input[type="checkbox"]'))
+        .indexOf(event.target);
+
+    rolePermissions[selectedRoleName][rowIndex][columnIndex] = event.target.checked;
+    updateStatus('Ada perubahan hak akses yang belum disimpan.');
+});
+
+function savePermissions() {
+    updateStatus('Pengaturan ' + selectedRoleName + ' berhasil disimpan (simulasi).');
+    alert('Pengaturan hak akses ' + selectedRoleName + ' berhasil disimpan (simulasi).');
+}
+
+function openRoleModal() {
+    document.getElementById('roleModal').classList.add('show');
+}
+
+function closeRoleModal() {
+    document.getElementById('roleModal').classList.remove('show');
+    document.getElementById('roleForm').reset();
+}
+
+document.getElementById('roleForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById('roleName').value.trim();
+    const code = document.getElementById('roleCode').value.trim().toUpperCase();
+    const description = document.getElementById('roleDescription').value.trim();
+
+    if (!name || !code) return;
+
+    if (Object.keys(rolePermissions).some(role => role.toLowerCase() === name.toLowerCase())) {
+        alert('Nama role tersebut sudah digunakan.');
+        return;
+    }
+
+    if (!/^ROLE_[A-Z0-9_]+$/.test(code)) {
+        alert('Kode role harus diawali ROLE_, contoh ROLE_SUPERVISOR.');
+        return;
+    }
+
+    rolePermissions[name] = [
+        [true, false, false, false],
+        [true, false, false, false],
+        [true, false, false, false],
+        [false, false, false, false],
+        [false, false, false, false]
+    ];
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'role-item';
+
+    const avatar = document.createElement('span');
+    avatar.className = 'role-avatar user';
+    avatar.textContent = name.charAt(0).toUpperCase();
+
+    const info = document.createElement('span');
+    info.className = 'role-info';
+
+    const title = document.createElement('strong');
+    title.textContent = name;
+
+    const subtitle = document.createElement('small');
+    subtitle.textContent = description || 'Role baru';
+
+    const arrow = document.createElement('span');
+    arrow.className = 'role-arrow';
+    arrow.textContent = '›';
+
+    info.append(title, subtitle);
+    button.append(avatar, info, arrow);
+
+    button.addEventListener('click', function() {
+        selectRole(button, name);
+    });
+
+    document.querySelector('.role-list').appendChild(button);
+    updateRoleCount();
+    selectRole(button, name);
+    closeRoleModal();
+
+    alert('Role ' + name + ' berhasil ditambahkan (simulasi).');
+});
+
+function updateRoleCount() {
+    const count = document.querySelectorAll('.role-item').length;
+    document.getElementById('roleCount').textContent = count + ' Role';
+    document.getElementById('totalRole').textContent = count;
+}
+
+function deleteSelectedRole() {
+    if (selectedRoleName === 'Administrator') {
+        alert('Role Administrator tidak dapat dihapus.');
+        return;
+    }
+
+    if (!confirm('Apakah kamu yakin ingin menghapus role ' + selectedRoleName + '?')) {
+        return;
+    }
+
+    const deletedRole = selectedRoleName;
+    delete rolePermissions[deletedRole];
+
+    document.querySelectorAll('.role-item').forEach(item => {
+        if (item.querySelector('.role-info strong').textContent === deletedRole) {
+            item.remove();
+        }
+    });
+
+    updateRoleCount();
+
+    const adminButton = Array.from(document.querySelectorAll('.role-item')).find(item =>
+        item.querySelector('.role-info strong').textContent === 'Administrator'
+    );
+
+    selectRole(adminButton, 'Administrator');
+    alert('Role ' + deletedRole + ' berhasil dihapus (simulasi).');
+}
+
+updatePermissions();
+</script>
+{% endblock %}

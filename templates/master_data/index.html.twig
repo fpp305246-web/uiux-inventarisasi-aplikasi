@@ -1,0 +1,180 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Master Data{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            font-size: 25px;
+            color: #1e293b;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .master-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .master-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+            border: 1px solid #edf0f4;
+            transition: .2s;
+        }
+
+        .master-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,.08);
+        }
+
+        .master-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 22px;
+            margin-bottom: 17px;
+        }
+
+        .master-card h3 {
+            color: #1e293b;
+            font-size: 16px;
+            margin: 0 0 9px;
+        }
+
+        .master-card p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            min-height: 42px;
+            margin: 0 0 18px;
+        }
+
+        .master-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .master-link:hover {
+            color: #1d4ed8;
+        }
+
+        .section-title {
+            font-size: 17px;
+            color: #1e293b;
+            margin: 0 0 18px;
+        }
+
+        @media(max-width: 900px) {
+            .master-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            .master-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="page-heading">
+    <h1>Master Data</h1>
+    <p>Kelola data referensi yang digunakan dalam sistem inventarisasi aplikasi.</p>
+</div>
+
+<h3 class="section-title">Daftar Master Data</h3>
+
+<div class="master-grid">
+
+    <div class="master-card">
+        <div class="master-icon">🏢</div>
+        <h3>Data Klien</h3>
+        <p>Kelola informasi instansi atau perusahaan yang menggunakan aplikasi.</p>
+        <a href="{{ path('app_master_client') }}" class="master-link">
+            Kelola Data →
+        </a>
+    </div>
+
+    <div class="master-card">
+        <div class="master-icon">📂</div>
+        <h3>Kategori Aplikasi</h3>
+        <p>Kelola kategori aplikasi seperti Enterprise dan Government.</p>
+        <a href="{{ path('app_master_category') }}" class="master-link">
+            Kelola Data →
+        </a>
+    </div>
+
+    <div class="master-card">
+        <div class="master-icon">⚙️</div>
+        <h3>Framework</h3>
+        <p>Kelola daftar framework yang digunakan dalam pengembangan aplikasi.</p>
+        <a href="{{ path('app_master_framework') }}" class="master-link">
+            Kelola Data →
+        </a>
+    </div>
+
+    <div class="master-card">
+        <div class="master-icon">💻</div>
+        <h3>Bahasa Pemrograman</h3>
+        <p>Kelola bahasa pemrograman yang digunakan dalam aplikasi.</p>
+        <a href={{ path('app_programming_language') }} class="master-link">
+            Kelola Data →
+        </a>
+    </div>
+
+    <div class="master-card">
+        <div class="master-icon">🗄️</div>
+        <h3>Database</h3>
+        <p>Kelola sistem basis data yang digunakan oleh aplikasi.</p>
+        <a href="{{ path('app_master_database') }}" class="master-link">
+            Kelola Data →
+        </a>
+    </div>
+
+    <div class="master-card">
+        <div class="master-icon">📊</div>
+        <h3>Status Aplikasi</h3>
+        <p>Kelola status aplikasi seperti aktif, pengembangan, dan tidak aktif.</p>
+        <a href="{{ path('app_master_status') }}" class="master-link">
+            Kelola Data →
+        </a>
+    </div>
+
+    <div class="master-card">
+        <div class="master-icon">🧩</div>
+        <h3>Teknologi</h3>
+        <p>Kelola daftar teknologi yang digunakan dalam pengembangan aplikasi.</p>
+        <a href="{{ path('app_master_technology') }}" class="master-link">
+            Kelola Data →
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

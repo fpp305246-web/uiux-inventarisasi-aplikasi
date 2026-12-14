@@ -1,0 +1,586 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Data Status Aplikasi{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        .page-heading {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:15px;
+            margin-bottom:25px;
+        }
+
+        .page-heading h1 {
+            margin:0 0 8px;
+            font-size:25px;
+            color:#1e293b;
+        }
+
+        .page-heading p {
+            margin:0;
+            color:#64748b;
+            font-size:14px;
+        }
+
+        .btn-primary {
+            background:#2563eb;
+            color:white;
+            border:none;
+            padding:11px 18px;
+            border-radius:8px;
+            font-size:14px;
+            font-weight:600;
+            cursor:pointer;
+        }
+
+        .btn-primary:hover { background:#1d4ed8; }
+
+        .content-card {
+            background:white;
+            border-radius:12px;
+            padding:23px;
+            box-shadow:0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .table-toolbar {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+            gap:15px;
+        }
+
+        .table-toolbar h3 {
+            margin:0;
+            font-size:17px;
+        }
+
+        .search-input, .form-input {
+            padding:10px 13px;
+            border:1px solid #dbe2ea;
+            border-radius:8px;
+            outline:none;
+            font-size:13px;
+        }
+
+        .search-input {
+            width:260px;
+            max-width:100%;
+        }
+
+        .search-input:focus, .form-input:focus {
+            border-color:#2563eb;
+        }
+
+        .btn-reset {
+            padding:10px 16px;
+            background:#f1f5f9;
+            color:#475569;
+            border:1px solid #dbe2ea;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:13px;
+        }
+
+        .table-wrapper { overflow-x:auto; }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            min-width:650px;
+        }
+
+        th {
+            background:#f8fafc;
+            color:#64748b;
+            font-size:12px;
+            text-align:left;
+            padding:15px 13px;
+            font-weight:600;
+        }
+
+        td {
+            padding:16px 13px;
+            border-bottom:1px solid #edf0f4;
+            font-size:13px;
+            color:#475569;
+        }
+
+        .status-name {
+            color:#1e293b;
+            font-weight:600;
+        }
+
+        .status-badge {
+            display:inline-block;
+            padding:5px 10px;
+            border-radius:20px;
+            font-size:11px;
+            font-weight:600;
+        }
+
+        .status-active {
+            background:#dcfce7;
+            color:#15803d;
+        }
+
+        .status-development {
+            background:#fef3c7;
+            color:#b45309;
+        }
+
+        .status-inactive {
+            background:#fee2e2;
+            color:#dc2626;
+        }
+
+        .status-maintenance {
+            background:#dbeafe;
+            color:#1d4ed8;
+        }
+
+        .action-buttons {
+            display:flex;
+            gap:8px;
+        }
+
+        .btn-edit, .btn-delete {
+            border:none;
+            padding:7px 11px;
+            border-radius:6px;
+            font-size:12px;
+            cursor:pointer;
+        }
+
+        .btn-edit {
+            background:#eff6ff;
+            color:#2563eb;
+        }
+
+        .btn-delete {
+            background:#fef2f2;
+            color:#dc2626;
+        }
+
+        .table-footer {
+            display:flex;
+            justify-content:space-between;
+            margin-top:20px;
+            color:#64748b;
+            font-size:13px;
+        }
+
+        .empty-state {
+            text-align:center;
+            padding:25px;
+            color:#94a3b8;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display:none;
+            position:fixed;
+            inset:0;
+            background:rgba(15,23,42,.5);
+            z-index:99999;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+            box-sizing:border-box;
+        }
+
+        .modal-overlay.show {
+            display:flex !important;
+        }
+
+        .status-modal-content {
+            position:relative;
+            display:block;
+            background:white;
+            width:100%;
+            max-width:480px;
+            border-radius:12px;
+            padding:25px;
+            box-sizing:border-box;
+            margin:auto;
+            max-height:90vh;
+            overflow-y:auto;
+        }
+
+        .modal-header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:22px;
+        }
+
+        .modal-header h2 {
+            font-size:19px;
+            margin:0;
+            color:#1e293b;
+        }
+
+        .close-modal {
+            border:none;
+            background:none;
+            font-size:25px;
+            color:#64748b;
+            cursor:pointer;
+        }
+
+        .form-group { margin-bottom:17px; }
+
+        .form-group label {
+            display:block;
+            font-size:13px;
+            font-weight:600;
+            margin-bottom:8px;
+            color:#334155;
+        }
+
+        .form-input {
+            width:100%;
+            font-family:Arial,sans-serif;
+            box-sizing:border-box;
+        }
+
+        textarea.form-input {
+            resize:vertical;
+            min-height:85px;
+        }
+
+        .modal-actions {
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+            margin-top:23px;
+        }
+
+        .btn-cancel {
+            background:#f1f5f9;
+            color:#475569;
+            border:none;
+            padding:10px 17px;
+            border-radius:8px;
+            cursor:pointer;
+        }
+
+        @media(max-width:600px) {
+            .page-heading,
+            .table-toolbar,
+            .table-footer {
+                align-items:flex-start;
+                flex-direction:column;
+            }
+
+            .search-input { width:100%; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="page-heading">
+    <div>
+        <h1>Data Status Aplikasi</h1>
+        <p>Kelola status untuk memantau kondisi aplikasi inventaris.</p>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="openStatusModal()">
+        + Tambah Status
+    </button>
+</div>
+
+<div class="content-card">
+    <div class="table-toolbar">
+        <h3>Daftar Status Aplikasi</h3>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="searchStatus"
+                   class="search-input" placeholder="Cari status...">
+
+            <button type="button" class="btn-reset"
+                    onclick="resetStatusFilter()">Reset</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th width="8%">No</th>
+                    <th width="25%">Nama Status</th>
+                    <th width="22%">Label</th>
+                    <th>Deskripsi</th>
+                    <th width="17%">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="statusTable">
+                {% set dummyStatuses = [
+                    {name:'Aktif', description:'Aplikasi sudah digunakan dan beroperasi.'},
+                    {name:'Dalam Pengembangan', description:'Aplikasi sedang dalam proses pengembangan.'},
+                    {name:'Tidak Aktif', description:'Aplikasi tidak sedang digunakan.'},
+                    {name:'Maintenance', description:'Aplikasi sedang dalam proses pemeliharaan.'}
+                ] %}
+
+                {% for item in dummyStatuses %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="status-name">{{ item.name }}</td>
+                        <td>
+                            {% set badgeClass = item.name == 'Aktif' ? 'status-active' : (item.name == 'Dalam Pengembangan' ? 'status-development' : (item.name == 'Tidak Aktif' ? 'status-inactive' : 'status-maintenance')) %}
+                            <span class="status-badge {{ badgeClass }}">{{ item.name }}</span>
+                        </td>
+                        <td>{{ item.description }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-edit"
+                                        onclick="editStatus(this)">Edit</button>
+                                <button type="button" class="btn-delete"
+                                        onclick="deleteStatus(this)">Hapus</button>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span id="statusCount">Menampilkan 4 dari 4 status</span>
+        <span>Data status aplikasi</span>
+    </div>
+</div>
+
+<!-- MODAL TAMBAH / EDIT -->
+<div class="modal-overlay" id="statusModal">
+    <div class="status-modal-content">
+        <div class="modal-header">
+            <h2 id="statusModalTitle">Tambah Status</h2>
+            <button type="button" class="close-modal"
+                    onclick="closeStatusModal()">&times;</button>
+        </div>
+
+        <form id="statusForm">
+            <div class="form-group">
+                <label for="statusName">Nama Status</label>
+                <input type="text" id="statusName" class="form-input"
+                       placeholder="Masukkan nama status" required>
+            </div>
+
+            <div class="form-group">
+                <label for="statusDescription">Deskripsi</label>
+                <textarea id="statusDescription" class="form-input"
+                          placeholder="Masukkan deskripsi status" required></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel"
+                        onclick="closeStatusModal()">Batal</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        (() => {
+            function initStatusPage() {
+                const table = document.getElementById('statusTable');
+                const form = document.getElementById('statusForm');
+
+                if (!table || !form || form.dataset.initialized === 'true') return;
+
+                form.dataset.initialized = 'true';
+
+                let editingStatusRow = null;
+
+                const modal = document.getElementById('statusModal');
+                const searchInput = document.getElementById('searchStatus');
+                const countElement = document.getElementById('statusCount');
+
+                function getStatusClass(name) {
+                    const value = name.toLowerCase().trim();
+
+                    if (value === 'aktif') return 'status-active';
+                    if (value.includes('pengembangan')) return 'status-development';
+                    if (value === 'tidak aktif') return 'status-inactive';
+                    if (value === 'maintenance') return 'status-maintenance';
+
+                    return 'status-maintenance';
+                }
+
+                function updateStatusTable() {
+                    const rows = Array.from(table.querySelectorAll('tr:not(.empty-row)'));
+                    let number = 1;
+                    let visibleCount = 0;
+
+                    rows.forEach(row => {
+                        if (row.style.display === 'none') return;
+                        row.cells[0].textContent = number++;
+                        visibleCount++;
+                    });
+
+                    countElement.textContent =
+                        `Menampilkan ${visibleCount} dari ${rows.length} status`;
+
+                    let emptyRow = table.querySelector('.empty-row');
+
+                    if (visibleCount === 0) {
+                        if (!emptyRow) {
+                            emptyRow = table.insertRow();
+                            emptyRow.className = 'empty-row';
+                            emptyRow.innerHTML =
+                                '<td colspan="5" class="empty-state">Data status tidak ditemukan.</td>';
+                        }
+                    } else if (emptyRow) {
+                        emptyRow.remove();
+                    }
+                }
+
+                function searchStatuses() {
+                    const keyword = searchInput.value.toLowerCase().trim();
+
+                    table.querySelectorAll('tr:not(.empty-row)').forEach(row => {
+                        const name = row.cells[1].textContent.toLowerCase();
+                        const description = row.cells[3].textContent.toLowerCase();
+
+                        row.style.display =
+                            name.includes(keyword) || description.includes(keyword)
+                                ? '' : 'none';
+                    });
+
+                    updateStatusTable();
+                }
+
+                window.openStatusModal = function() {
+                    editingStatusRow = null;
+                    form.reset();
+
+                    document.getElementById('statusModalTitle').textContent =
+                        'Tambah Status';
+
+                    modal.classList.add('show');
+                    document.getElementById('statusName').focus();
+                };
+
+                window.closeStatusModal = function() {
+                    modal.classList.remove('show');
+                    form.reset();
+                    editingStatusRow = null;
+                };
+
+                window.editStatus = function(button) {
+                    editingStatusRow = button.closest('tr');
+
+                    document.getElementById('statusName').value =
+                        editingStatusRow.cells[1].textContent;
+
+                    document.getElementById('statusDescription').value =
+                        editingStatusRow.cells[3].textContent;
+
+                    document.getElementById('statusModalTitle').textContent =
+                        'Edit Status';
+
+                    modal.classList.add('show');
+                };
+
+                window.deleteStatus = function(button) {
+                    if (confirm('Apakah kamu yakin ingin menghapus status ini?')) {
+                        button.closest('tr').remove();
+                        searchStatuses();
+                    }
+                };
+
+                window.resetStatusFilter = function() {
+                    searchInput.value = '';
+                    searchStatuses();
+                };
+
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    const name = document.getElementById('statusName').value.trim();
+                    const description = document.getElementById('statusDescription').value.trim();
+
+                    if (!name || !description) return;
+
+                    const duplicate = Array.from(table.querySelectorAll('tr:not(.empty-row)'))
+                        .some(row =>
+                            row !== editingStatusRow &&
+                            row.cells[1].textContent.trim().toLowerCase() === name.toLowerCase()
+                        );
+
+                    if (duplicate) {
+                        alert('Nama status sudah tersedia. Gunakan nama yang berbeda.');
+                        return;
+                    }
+
+                    if (editingStatusRow) {
+                        editingStatusRow.cells[1].textContent = name;
+
+                        const badge = document.createElement('span');
+                        badge.className = 'status-badge ' + getStatusClass(name);
+                        badge.textContent = name;
+
+                        editingStatusRow.cells[2].replaceChildren(badge);
+                        editingStatusRow.cells[3].textContent = description;
+                    } else {
+                        const row = table.insertRow();
+
+                        row.innerHTML = `
+                            <td></td>
+                            <td class="status-name"></td>
+                            <td><span class="status-badge"></span></td>
+                            <td></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button type="button" class="btn-edit" onclick="editStatus(this)">Edit</button>
+                                    <button type="button" class="btn-delete" onclick="deleteStatus(this)">Hapus</button>
+                                </div>
+                            </td>
+                        `;
+
+                        row.cells[1].textContent = name;
+                        row.cells[2].querySelector('.status-badge').textContent = name;
+                        row.cells[2].querySelector('.status-badge').className =
+                            'status-badge ' + getStatusClass(name);
+                        row.cells[3].textContent = description;
+                    }
+
+                    window.closeStatusModal();
+                    searchStatuses();
+                });
+
+                searchInput.addEventListener('input', searchStatuses);
+
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) window.closeStatusModal();
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && modal.classList.contains('show')) {
+                        window.closeStatusModal();
+                    }
+                });
+
+                searchStatuses();
+            }
+
+            document.addEventListener('DOMContentLoaded', initStatusPage);
+            document.addEventListener('turbo:load', initStatusPage);
+            window.addEventListener('pageshow', initStatusPage);
+        })();
+    </script>
+{% endblock %}

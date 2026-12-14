@@ -1,0 +1,530 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Tambah Aplikasi{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .add-page {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            color: #1e293b;
+        }
+
+        /* HEADER */
+        .add-page .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start !important;
+            gap: 14px;
+            width: 100%;
+            margin: 0 0 25px;
+            text-align: left;
+        }
+
+        .heading-icon {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #eaf2ff;
+            color: #2563eb;
+            font-size: 23px;
+        }
+
+        .heading-label {
+            display: block;
+            margin-bottom: 6px;
+            color: #2563eb;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+        }
+
+        .add-page .page-heading h1 {
+            margin: 0 0 6px;
+            font-size: 25px;
+            color: #172554;
+        }
+
+        .add-page .page-heading p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* FORM CARD */
+        .form-card {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 30px;
+            border: 1px solid #e8edf4;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, .035);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-heading {
+            margin-bottom: 22px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .section-heading h2 {
+            margin: 0 0 6px;
+            color: #334155;
+            font-size: 15px;
+        }
+
+        .section-heading p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 23px 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            background: #fff;
+            color: #334155;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+            transition: .2s ease;
+        }
+
+        .form-group input,
+        .form-group select {
+            min-height: 44px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #a3afbf;
+        }
+
+        .field-hint {
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .required-mark {
+            color: #ef4444;
+        }
+
+        /* HISTORY */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .history-item {
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fafcff;
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .history-item-header strong {
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .remove-history {
+            border: none;
+            background: transparent;
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .history-fields {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+        }
+
+        .add-history {
+            margin-top: 15px;
+            padding: 10px 15px;
+            border: 1px dashed #93c5fd;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .add-history:hover {
+            background: #dbeafe;
+        }
+
+        /* BUTTON */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 22px;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 19px;
+            border: none;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-save {
+            background: #2563eb;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, .15);
+        }
+
+        .btn-save:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 650px) {
+            .form-grid,
+            .history-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .add-page .page-heading h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="add-page">
+
+    <div class="page-heading">
+        <div class="heading-icon">＋</div>
+        <div>
+            <span class="heading-label">MANAJEMEN DATA</span>
+            <h1>Tambah Aplikasi</h1>
+            <p>Lengkapi informasi aplikasi yang akan diinventarisasi.</p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="{{ path('app_inventory_new') }}">
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h2>Informasi Utama</h2>
+                    <p>Informasi dasar aplikasi dan penanggung jawabnya.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nama">Nama Aplikasi <span class="required-mark">*</span></label>
+                        <input type="text" id="nama" name="nama"
+                               placeholder="Masukkan nama aplikasi" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instansi">Instansi / Unit</label>
+                        <input type="text" id="instansi" name="instansi"
+                               placeholder="Masukkan instansi atau unit">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pic">Penanggung Jawab (PIC)</label>
+                        <input type="text" id="pic" name="pic"
+                               placeholder="Nama penanggung jawab">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kategori">Kategori Aplikasi</label>
+                        <select id="kategori" name="kategori">
+                            <option value="">Pilih kategori</option>
+                            <option value="enterprise">Enterprise</option>
+                            <option value="government">Government</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="deskripsi">Deskripsi Aplikasi</label>
+                        <textarea id="deskripsi" name="deskripsi"
+                                  placeholder="Jelaskan fungsi aplikasi"></textarea>
+                        <span class="field-hint">Tuliskan penjelasan singkat mengenai fungsi aplikasi.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h2>Informasi Teknologi</h2>
+                    <p>Teknologi yang digunakan untuk membangun aplikasi.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="teknologi">Teknologi</label>
+                        <input type="text" id="teknologi" name="teknologi"
+                               placeholder="Contoh: Symfony, MySQL">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="versi_teknologi">Versi Teknologi</label>
+                        <input type="text" id="versi_teknologi" name="versi_teknologi"
+                               placeholder="Contoh: Symfony 7.0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h2>Informasi Server</h2>
+                    <p>Alamat server aplikasi untuk lingkungan Live dan Development.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="server_live">Link Server Live</label>
+                        <input type="url" id="server_live" name="server_live"
+                               placeholder="https://contoh-domain.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="server_dev">Link Server Dev</label>
+                        <input type="url" id="server_dev" name="server_dev"
+                               placeholder="https://dev.contoh-domain.com">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h2>Status Aplikasi</h2>
+                    <p>Tentukan kondisi aplikasi saat ini.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="status">Status Aplikasi</label>
+                        <select id="status" name="status">
+                            <option value="">Pilih status</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="pengembangan">Pengembangan</option>
+                            <option value="nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h2>History Paket Pekerjaan</h2>
+                    <p>Catat riwayat paket pekerjaan yang berkaitan dengan aplikasi.</p>
+                </div>
+
+                <div id="historyList" class="history-list">
+                    <div class="history-item">
+                        <div class="history-item-header">
+                            <strong>Paket Pekerjaan 1</strong>
+                        </div>
+
+                        <div class="history-fields">
+                            <div class="form-group">
+                                <label>Nama Paket Pekerjaan</label>
+                                <input type="text" name="history_nama[]"
+                                       placeholder="Masukkan nama paket pekerjaan">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Tahun</label>
+                                <input type="number" name="history_tahun[]"
+                                       placeholder="Contoh: 2026" min="1900" max="2100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-history" id="addHistory">
+                    + Tambah Paket Pekerjaan
+                </button>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ path('app_inventory') }}" class="btn btn-back">← Kembali</a>
+                <button type="submit" class="btn btn-save">Simpan Aplikasi →</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (() => {
+            function initHistory() {
+                const historyList = document.getElementById('historyList');
+                const addHistory = document.getElementById('addHistory');
+
+                if (!historyList || !addHistory || addHistory.dataset.initialized === 'true') {
+                    return;
+                }
+
+                addHistory.dataset.initialized = 'true';
+
+                function updateHistoryNumbers() {
+                    const items = historyList.querySelectorAll('.history-item');
+
+                    items.forEach((item, index) => {
+                        item.querySelector('.history-item-header strong').textContent =
+                            'Paket Pekerjaan ' + (index + 1);
+
+                        const header = item.querySelector('.history-item-header');
+                        let removeButton = header.querySelector('.remove-history');
+
+                        if (items.length > 1 && !removeButton) {
+                            removeButton = document.createElement('button');
+                            removeButton.type = 'button';
+                            removeButton.className = 'remove-history';
+                            removeButton.textContent = 'Hapus';
+
+                            removeButton.addEventListener('click', () => {
+                                item.remove();
+                                updateHistoryNumbers();
+                            });
+
+                            header.appendChild(removeButton);
+                        }
+
+                        if (items.length === 1 && removeButton) {
+                            removeButton.remove();
+                        }
+                    });
+                }
+
+                addHistory.addEventListener('click', () => {
+                    const item = document.createElement('div');
+                    item.className = 'history-item';
+
+                    item.innerHTML = `
+                        <div class="history-item-header">
+                            <strong>Paket Pekerjaan</strong>
+                        </div>
+                        <div class="history-fields">
+                            <div class="form-group">
+                                <label>Nama Paket Pekerjaan</label>
+                                <input type="text" name="history_nama[]"
+                                       placeholder="Masukkan nama paket pekerjaan">
+                            </div>
+                            <div class="form-group">
+                                <label>Tahun</label>
+                                <input type="number" name="history_tahun[]"
+                                       placeholder="Contoh: 2026" min="1900" max="2100">
+                            </div>
+                        </div>
+                    `;
+
+                    historyList.appendChild(item);
+                    updateHistoryNumbers();
+                });
+
+                updateHistoryNumbers();
+            }
+
+            document.addEventListener('DOMContentLoaded', initHistory);
+            document.addEventListener('turbo:load', initHistory);
+            window.addEventListener('pageshow', initHistory);
+        })();
+    </script>
+{% endblock %}

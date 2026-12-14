@@ -1,0 +1,271 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Data Klien{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; gap:15px; }
+        .page-heading h1 { margin:0 0 8px; font-size:25px; color:#1e293b; }
+        .page-heading p { margin:0; color:#64748b; font-size:14px; }
+        .btn-primary { background:#2563eb; color:white; border:none; padding:11px 18px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+        .btn-primary:hover { background:#1d4ed8; }
+        .content-card { background:white; border-radius:12px; padding:23px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+        .table-toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:15px; }
+        .table-toolbar h3 { margin:0; font-size:17px; }
+        .filter-group { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+        .search-input, .form-input, .filter-select { padding:10px 13px; border:1px solid #dbe2ea; border-radius:8px; outline:none; font-size:13px; }
+        .search-input { width:260px; max-width:100%; }
+        .filter-select { background:white; color:#475569; }
+        .search-input:focus, .form-input:focus, .filter-select:focus { border-color:#2563eb; }
+        .btn-reset { padding:10px 16px; background:#f1f5f9; color:#475569; border:1px solid #dbe2ea; border-radius:8px; cursor:pointer; font-size:13px; }
+        .table-wrapper { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; min-width:750px; }
+        th { background:#f8fafc; color:#64748b; font-size:12px; text-align:left; padding:15px 13px; font-weight:600; }
+        td { padding:16px 13px; border-bottom:1px solid #edf0f4; font-size:13px; color:#475569; }
+        .client-name { color:#1e293b; font-weight:600; }
+        .type-badge { display:inline-block; padding:5px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+        .enterprise { background:#eff6ff; color:#2563eb; }
+        .government { background:#f3e8ff; color:#9333ea; }
+        .action-buttons { display:flex; gap:8px; }
+        .btn-edit, .btn-delete { border:none; padding:7px 11px; border-radius:6px; font-size:12px; cursor:pointer; }
+        .btn-edit { background:#eff6ff; color:#2563eb; }
+        .btn-delete { background:#fef2f2; color:#dc2626; }
+        .table-footer { display:flex; justify-content:space-between; margin-top:20px; color:#64748b; font-size:13px; }
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:2000; align-items:center; justify-content:center; padding:20px; }
+        .modal-overlay.show { display:flex; }
+        .modal { background:white; width:100%; max-width:480px; border-radius:12px; padding:25px; }
+        .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+        .modal-header h2 { font-size:19px; margin:0; }
+        .close-modal { border:none; background:none; font-size:25px; color:#64748b; cursor:pointer; }
+        .form-group { margin-bottom:17px; }
+        .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; color:#334155; }
+        .form-input { width:100%; font-family:Arial,sans-serif; }
+        .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:23px; }
+        .btn-cancel { background:#f1f5f9; color:#475569; border:none; padding:10px 17px; border-radius:8px; cursor:pointer; }
+        .flash-success { background:#dcfce7; color:#166534; padding:12px 16px; border-radius:8px; margin-bottom:18px; font-size:13px; }
+        .empty-row { text-align:center; padding:25px; color:#94a3b8; }
+
+        @media(max-width:600px) {
+            .page-heading, .table-toolbar, .table-footer { align-items:flex-start; flex-direction:column; }
+            .filter-group { width:100%; }
+            .search-input { width:100%; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="page-heading">
+    <div>
+        <h1>Data Klien</h1>
+        <p>Kelola informasi instansi atau perusahaan yang menggunakan aplikasi.</p>
+    </div>
+
+    <button class="btn-primary" type="button" onclick="openClientModal()">
+        + Tambah Klien
+    </button>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="flash-success">{{ message }}</div>
+{% endfor %}
+
+<div class="content-card">
+    <div class="table-toolbar">
+        <h3>Daftar Klien</h3>
+
+        <div class="filter-group">
+            <input type="text" id="searchClient" class="search-input" placeholder="Cari nama klien...">
+
+            <select id="filterClientType" class="filter-select">
+                <option value="">Semua Jenis</option>
+                <option value="Enterprise">Enterprise</option>
+                <option value="Government">Government</option>
+            </select>
+
+            <button type="button" class="btn-reset" onclick="resetClientFilter()">Reset</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th width="7%">No</th>
+                    <th width="27%">Nama Klien</th>
+                    <th width="20%">Jenis Instansi</th>
+                    <th>Deskripsi</th>
+                    <th width="17%">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="clientTable">
+                {% for client in clients %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="client-name">{{ client.name }}</td>
+                        <td>
+                            <span class="type-badge {{ client.type == 'Enterprise' ? 'enterprise' : 'government' }}">
+                                {{ client.type }}
+                            </span>
+                        </td>
+                        <td>{{ client.description }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button
+                                    type="button"
+                                    class="btn-edit"
+                                    data-name="{{ client.name }}"
+                                    data-type="{{ client.type }}"
+                                    data-description="{{ client.description }}"
+                                    data-edit-url="{{ path('app_client_edit', {id: client.id}) }}"
+                                    onclick="editClient(this)">
+                                    Edit
+                                </button>
+
+                                <form method="post"
+                                      action="{{ path('app_client_delete', {id: client.id}) }}"
+                                      data-turbo="false"
+                                      onsubmit="return confirm('Apakah kamu yakin ingin menghapus klien ini?')">
+                                    <button type="submit" class="btn-delete">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-row">Belum ada data klien.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span id="clientCount">Menampilkan {{ clients|length }} dari {{ clients|length }} klien</span>
+        <span>Data klien aplikasi</span>
+    </div>
+</div>
+
+<div class="modal-overlay" id="clientModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="clientModalTitle">Tambah Klien</h2>
+            <button type="button" class="close-modal" onclick="closeClientModal()">&times;</button>
+        </div>
+
+        <form id="clientForm"
+              action="{{ path('app_client_new') }}"
+              method="post"
+              data-turbo="false">
+
+            <div class="form-group">
+                <label>Nama Klien / Instansi</label>
+                <input type="text" name="name" id="clientName" class="form-input"
+                       placeholder="Masukkan nama klien" required>
+            </div>
+
+            <div class="form-group">
+                <label>Jenis Instansi</label>
+                <select name="type" id="clientType" class="form-input" required>
+                    <option value="">Pilih jenis instansi</option>
+                    <option value="Enterprise">Enterprise</option>
+                    <option value="Government">Government</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Deskripsi</label>
+                <textarea name="description" id="clientDescription" class="form-input"
+                          rows="3" placeholder="Masukkan deskripsi klien" required></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeClientModal()">Batal</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const clientModal = document.getElementById('clientModal');
+    const clientForm = document.getElementById('clientForm');
+
+    window.openClientModal = function() {
+        clientForm.reset();
+        clientForm.action = "{{ path('app_client_new') }}";
+
+        document.getElementById('clientModalTitle').textContent = 'Tambah Klien';
+        clientModal.classList.add('show');
+    };
+
+    window.closeClientModal = function() {
+        clientModal.classList.remove('show');
+    };
+
+    window.editClient = function(button) {
+        clientForm.reset();
+
+        document.getElementById('clientName').value = button.dataset.name;
+        document.getElementById('clientType').value = button.dataset.type;
+        document.getElementById('clientDescription').value = button.dataset.description;
+
+        clientForm.action = button.dataset.editUrl;
+
+        document.getElementById('clientModalTitle').textContent = 'Edit Klien';
+        clientModal.classList.add('show');
+    };
+
+    function searchClients() {
+        const keyword = document.getElementById('searchClient').value.toLowerCase().trim();
+        const selectedType = document.getElementById('filterClientType').value.toLowerCase();
+
+        const rows = document.querySelectorAll('#clientTable tr');
+        let visibleCount = 0;
+        let totalCount = 0;
+
+        rows.forEach(row => {
+            if (!row.cells[1]) return;
+
+            totalCount++;
+
+            const name = row.cells[1].textContent.toLowerCase();
+            const type = row.cells[2].textContent.trim().toLowerCase();
+            const description = row.cells[3].textContent.toLowerCase();
+
+            const matchesSearch = name.includes(keyword) || description.includes(keyword);
+            const matchesType = selectedType === '' || type === selectedType;
+            const visible = matchesSearch && matchesType;
+
+            row.style.display = visible ? '' : 'none';
+
+            if (visible) {
+                visibleCount++;
+                row.cells[0].textContent = visibleCount;
+            }
+        });
+
+        document.getElementById('clientCount').textContent =
+            `Menampilkan ${visibleCount} dari ${totalCount} klien`;
+    }
+
+    window.resetClientFilter = function() {
+        document.getElementById('searchClient').value = '';
+        document.getElementById('filterClientType').value = '';
+        searchClients();
+    };
+
+    document.getElementById('searchClient').addEventListener('input', searchClients);
+    document.getElementById('filterClientType').addEventListener('change', searchClients);
+
+    clientModal.addEventListener('click', function(e) {
+        if (e.target === clientModal) {
+            closeClientModal();
+        }
+    });
+</script>
+
+{% endblock %}

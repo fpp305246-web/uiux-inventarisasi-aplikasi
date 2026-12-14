@@ -1,0 +1,1272 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard | Inventarisasi Aplikasi{% endblock %}
+
+{% block body %}
+<div class="dashboard">
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+        <span>Beranda</span>
+        <span>/</span>
+        <strong>Dashboard</strong>
+    </div>
+
+    <!-- WELCOME -->
+    <section class="welcome-section">
+        <div class="welcome-content">
+            <span class="welcome-label">DASHBOARD OVERVIEW</span>
+            <h1>Selamat Datang, {{ app.user ? app.user.name : 'Pengguna' }}! 👋</h1>
+            <p>Pantau dan kelola seluruh inventarisasi aplikasi dalam satu tempat.</p>
+        </div>
+        <div class="welcome-decoration">
+            <span>▦</span>
+        </div>
+    </section>
+
+    <!-- STATISTIK -->
+    <section class="dashboard-cards">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon blue">▤</div>
+                <span class="stat-tag">Keseluruhan</span>
+            </div>
+            <p>Total Aplikasi</p>
+            <h2>{{ totalApplications }}</h2>
+            <small>Seluruh aplikasi terdaftar</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon green">✓</div>
+                <span class="stat-tag green-tag">Beroperasi</span>
+            </div>
+            <p>Aplikasi Aktif</p>
+            <h2>{{ activeApplications }}</h2>
+            <small>Aplikasi berstatus aktif</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon orange">⚙</div>
+                <span class="stat-tag orange-tag">Proses</span>
+            </div>
+            <p>Dalam Pengembangan</p>
+            <h2>{{ developmentApplications }}</h2>
+            <small>Aplikasi sedang dikerjakan</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon red">⏸</div>
+                <span class="stat-tag red-tag">Nonaktif</span>
+            </div>
+            <p>Aplikasi Tidak Aktif</p>
+            <h2>{{ inactiveApplications }}</h2>
+            <small>Aplikasi tidak beroperasi</small>
+        </div>
+
+    </section>
+
+    <!-- GRAFIK DAN RINGKASAN -->
+    {% set activePercent = totalApplications > 0 ? (activeApplications / totalApplications * 100)|round : 0 %}
+    {% set developmentPercent = totalApplications > 0 ? (developmentApplications / totalApplications * 100)|round : 0 %}
+    {% set inactivePercent = totalApplications > 0 ? (inactiveApplications / totalApplications * 100)|round : 0 %}
+    {% set otherApplications = max(0, totalApplications - activeApplications - developmentApplications - inactiveApplications) %}
+{% set otherPercent = totalApplications > 0 ? (otherApplications / totalApplications * 100)|round : 0 %}
+
+    <section class="dashboard-middle">
+
+        
+<div class="panel statistics-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Statistik Aplikasi</h2>
+            <p>Distribusi aplikasi berdasarkan status.</p>
+        </div>
+        <span class="panel-icon">◉</span>
+    </div>
+
+    <div class="donut-content">
+        <div class="donut-chart"
+             style="background: conic-gradient(
+                #16a34a 0% {{ activePercent }}%,
+                #f59e0b {{ activePercent }}% {{ activePercent + developmentPercent }}%,
+                #ef4444 {{ activePercent + developmentPercent }}% {{ activePercent + developmentPercent + inactivePercent }}%,
+                #94a3b8 {{ activePercent + developmentPercent + inactivePercent }}% 100%
+             );">
+            <div class="donut-center">
+                <strong>{{ totalApplications }}</strong>
+                <span>Total Aplikasi</span>
+            </div>
+        </div>
+
+        <div class="donut-legend">
+            <div class="legend-item">
+                <span class="legend-dot green-dot"></span>
+                <div>
+                    <strong>Aktif</strong>
+                    <small>{{ activeApplications }} aplikasi</small>
+                </div>
+                <b>{{ activePercent }}%</b>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot orange-dot"></span>
+                <div>
+                    <strong>Pengembangan</strong>
+                    <small>{{ developmentApplications }} aplikasi</small>
+                </div>
+                <b>{{ developmentPercent }}%</b>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot red-dot"></span>
+                <div>
+                    <strong>Tidak Aktif</strong>
+                    <small>{{ inactiveApplications }} aplikasi</small>
+                </div>
+                <b>{{ inactivePercent }}%</b>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot gray-dot"></span>
+                <div>
+                    <strong>Lainnya</strong>
+                    <small>{{ otherApplications }} aplikasi</small>
+                </div>
+                <b>{{ otherPercent }}%</b>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        <div class="panel overview-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Ringkasan Sistem</h2>
+                    <p>Kondisi inventarisasi aplikasi.</p>
+                </div>
+                <span class="panel-icon">◈</span>
+            </div>
+
+            <div class="overview-content">
+                <div class="overview-number">
+                    {{ totalApplications }}
+                </div>
+                <p>Total aplikasi yang tercatat dalam sistem.</p>
+            </div>
+
+            <div class="overview-divider"></div>
+
+            <div class="overview-row">
+                <span><span class="legend-dot green-dot"></span> Aplikasi aktif</span>
+                <strong>{{ activeApplications }}</strong>
+            </div>
+
+            <div class="overview-row">
+                <span><span class="legend-dot orange-dot"></span> Pengembangan</span>
+                <strong>{{ developmentApplications }}</strong>
+            </div>
+
+            <div class="overview-row">
+                <span><span class="legend-dot red-dot"></span> Tidak aktif</span>
+                <strong>{{ inactiveApplications }}</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- APLIKASI TERBARU -->
+   
+<!-- APLIKASI TERBARU -->
+<section class="panel recent-applications">
+
+    <div class="panel-heading">
+        <div>
+            <span class="table-eyebrow">INVENTARIS</span>
+            <h2>Aplikasi Terbaru</h2>
+            <p>Daftar aplikasi yang baru ditambahkan ke inventaris.</p>
+        </div>
+
+        <a href="{{ path('app_inventory') }}" class="view-all">
+            Lihat Semua <span>→</span>
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>APLIKASI</th>
+                    <th>INSTANSI</th>
+                    <th>TEKNOLOGI</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for application in recentApplications %}
+                    <tr>
+                        <td>
+                            <div class="application-name">
+                                <div class="application-icon">▤</div>
+                                <div class="application-info">
+                                    <strong>{{ application.name }}</strong>
+                                    <small>Inventaris aplikasi</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="table-secondary">
+                                {{ application.institution ?: '-' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="technology-label">
+                                {{ application.technology ?: '-' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% set status = application.status|lower %}
+
+                            {% if status == 'aktif' %}
+                                <span class="status-badge active">
+                                    <span class="status-dot"></span>
+                                    Aktif
+                                </span>
+                            {% elseif status == 'pengembangan' %}
+                                <span class="status-badge development">
+                                    <span class="status-dot"></span>
+                                    Pengembangan
+                                </span>
+                            {% elseif status == 'tidak aktif' or status == 'nonaktif' %}
+                                <span class="status-badge inactive">
+                                    <span class="status-dot"></span>
+                                    Tidak Aktif
+                                </span>
+                            {% else %}
+                                <span class="status-badge">
+                                    {{ application.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="table-empty">
+                                <div class="empty-icon">▤</div>
+                                <strong>Belum ada aplikasi</strong>
+                                <p>Data aplikasi akan muncul setelah ditambahkan.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+    <!-- AKTIVITAS TERBARU -->
+   
+<!-- AKTIVITAS TERBARU -->
+<section class="panel activity-section">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Aktivitas Terbaru</h2>
+            <p>Riwayat aktivitas pengelolaan aplikasi.</p>
+        </div>
+
+        <span class="panel-icon">◷</span>
+    </div>
+
+    <div class="activity-timeline">
+        {% for activity in recentActivities %}
+            <div class="timeline-item">
+
+                <div class="timeline-marker">
+                    <span>✓</span>
+                </div>
+
+                <div class="timeline-content">
+                    <div class="timeline-main">
+                        <div>
+                            <strong>{{ activity.description }}</strong>
+                            <p>
+                                {{ activity.createdAt|date('d M Y') }}
+                                ·
+                                {{ activity.createdAt|date('H:i') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        {% else %}
+            <div class="empty-activity">
+                <span>◷</span>
+                <strong>Belum ada aktivitas</strong>
+                <p>Aktivitas pengelolaan aplikasi akan muncul di sini.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</section>
+
+
+</div>
+
+<style>
+.dashboard {
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+}
+
+/* BREADCRUMB */
+.dashboard .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.dashboard .breadcrumb strong {
+    color: #334155;
+}
+
+/* WELCOME */
+.welcome-section {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 28px 32px;
+    margin-bottom: 25px;
+    border-radius: 14px;
+    background: linear-gradient(115deg, #1d4ed8, #2563eb 65%, #3b82f6);
+    color: white;
+}
+
+.welcome-content {
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #dbeafe;
+}
+
+.welcome-section h1 {
+    margin: 0 0 10px;
+    font-size: 25px;
+}
+
+.welcome-section p {
+    margin: 0;
+    font-size: 13px;
+    color: #dbeafe;
+}
+
+.welcome-decoration {
+    display: grid;
+    place-items: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 25px;
+    background: rgba(255,255,255,.13);
+    transform: rotate(-10deg);
+}
+
+.welcome-decoration span {
+    font-size: 55px;
+    color: rgba(255,255,255,.85);
+}
+
+/* STATISTIK */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.stat-card {
+    padding: 21px;
+    background: #fff;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.025);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15,23,42,.07);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.stat-icon.blue { background: #eaf2ff; color: #2563eb; }
+.stat-icon.green { background: #e7f8ef; color: #16a34a; }
+.stat-icon.orange { background: #fff3df; color: #d97706; }
+.stat-icon.red { background: #feecec; color: #dc2626; }
+
+.stat-tag {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.green-tag { background: #e7f8ef; color: #15803d; }
+.orange-tag { background: #fff3df; color: #b45309; }
+.red-tag { background: #feecec; color: #b91c1c; }
+
+.stat-card p {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-card h2 {
+    margin: 0 0 8px;
+    color: #0f172a;
+    font-size: 30px;
+}
+
+.stat-card small {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* PANEL UMUM */
+.panel {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.025);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.panel-heading h2 {
+    margin: 0 0 7px;
+    font-size: 17px;
+}
+
+.panel-heading p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.panel-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 20px;
+}
+
+/* GRAFIK DAN RINGKASAN */
+.dashboard-middle {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.chart-item {
+    margin-bottom: 22px;
+}
+
+.chart-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.chart-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    font-weight: 600;
+}
+
+.chart-info strong {
+    color: #334155;
+    white-space: nowrap;
+}
+
+.chart-info strong small {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.green-dot { background: #16a34a; }
+.orange-dot { background: #f59e0b; }
+.red-dot { background: #ef4444; }
+
+.chart-track {
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #f1f5f9;
+}
+
+.chart-bar {
+    height: 100%;
+    border-radius: 20px;
+    transition: width .5s ease;
+}
+
+.green-bar { background: #16a34a; }
+.orange-bar { background: #f59e0b; }
+.red-bar { background: #ef4444; }
+
+.chart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid #edf0f5;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.chart-total strong {
+    color: #1e293b;
+    font-size: 16px;
+}
+
+/* RINGKASAN */
+.overview-content {
+    padding: 4px 0 18px;
+}
+
+.overview-number {
+    color: #2563eb;
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.overview-content p {
+    margin: 5px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.overview-divider {
+    border-top: 1px solid #edf0f5;
+    margin-bottom: 14px;
+}
+
+.overview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.overview-row span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.overview-row strong {
+    color: #334155;
+    font-size: 13px;
+}
+
+/* APLIKASI TERBARU */
+.recent-applications {
+    margin-top: 22px;
+}
+
+.view-all {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.view-all:hover {
+    color: #1d4ed8;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 600px;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 12px;
+}
+
+.dashboard-table th {
+    background: #f8fafc;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.dashboard-table td {
+    color: #64748b;
+}
+
+.dashboard-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.application-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #334155;
+}
+
+.application-name strong {
+    font-size: 12px;
+}
+
+.application-icon {
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 15px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #e7f8ef;
+    color: #15803d;
+}
+
+.status-badge.development {
+    background: #fff3df;
+    color: #b45309;
+}
+
+.status-badge.inactive {
+    background: #feecec;
+    color: #b91c1c;
+}
+
+/* EMPTY STATE */
+.empty-state {
+    text-align: center !important;
+    padding: 35px 15px !important;
+}
+
+.empty-state span,
+.empty-state strong,
+.empty-state small {
+    display: block;
+}
+
+.empty-state span {
+    font-size: 28px;
+    color: #94a3b8;
+}
+
+.empty-state strong {
+    margin-top: 8px;
+    color: #475569;
+}
+
+.empty-state small {
+    margin-top: 5px;
+    color: #94a3b8;
+}
+
+/* AKTIVITAS */
+.activity-section {
+    margin-top: 22px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2563eb;
+    box-shadow: 0 0 0 4px #eff6ff;
+    flex-shrink: 0;
+}
+
+.activity-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-content strong {
+    display: block;
+    color: #334155;
+    font-size: 12px;
+}
+
+.activity-content small {
+    display: block;
+    margin-top: 6px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.activity-badge {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.empty-activity {
+    padding: 25px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.empty-activity span {
+    font-size: 28px;
+}
+
+.empty-activity p {
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .dashboard-middle {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section {
+        padding: 23px;
+    }
+
+    .welcome-section h1 {
+        font-size: 20px;
+    }
+
+    .welcome-decoration {
+        width: 65px;
+        height: 65px;
+        border-radius: 15px;
+    }
+
+    .welcome-decoration span {
+        font-size: 35px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .activity-item {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .activity-badge {
+        margin-left: 23px;
+    }
+}
+
+/* DONUT CHART */
+.donut-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 35px;
+    padding: 15px 5px;
+}
+
+.donut-chart {
+    width: 190px;
+    height: 190px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    position: relative;
+    transition: transform .3s ease;
+}
+
+.donut-chart:hover {
+    transform: scale(1.04);
+}
+
+.donut-center {
+    width: 125px;
+    height: 125px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center strong {
+    font-size: 32px;
+    color: #0f172a;
+}
+
+.donut-center span {
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.donut-legend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legend-item > div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.legend-item strong {
+    color: #334155;
+    font-size: 12px;
+}
+
+.legend-item small {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.legend-item b {
+    color: #334155;
+    font-size: 12px;
+}
+
+.gray-dot {
+    background: #94a3b8;
+}
+
+@media (max-width: 600px) {
+    .donut-content {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .donut-legend {
+        width: 100%;
+    }
+}
+
+/* ACTIVITY TIMELINE */
+.activity-timeline {
+    position: relative;
+    padding: 5px 0;
+}
+
+.timeline-item {
+    position: relative;
+    display: flex;
+    gap: 17px;
+    padding-bottom: 25px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 36px;
+    bottom: 0;
+    width: 2px;
+    background: #e8edf4;
+}
+
+.timeline-marker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #eaf2ff;
+    color: #2563eb;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.timeline-content {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0 0;
+}
+
+.timeline-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.timeline-main strong {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.timeline-main p {
+    margin: 7px 0 0;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.activity-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.timeline-item:hover .timeline-marker {
+    background: #2563eb;
+    color: #fff;
+    transition: .2s ease;
+}
+
+.empty-activity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 15px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.empty-activity span {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.empty-activity strong {
+    color: #475569;
+    font-size: 13px;
+}
+
+.empty-activity p {
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .timeline-main {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* TABLE EYEBROW */
+.table-eyebrow {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #2563eb;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+/* TABLE HEADER */
+.dashboard-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.dashboard-table th {
+    padding: 15px 16px;
+    background: #f8fafc;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    border-top: 1px solid #edf0f5;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.dashboard-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.dashboard-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+/* TABLE ROW */
+.dashboard-table td {
+    padding: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12px;
+    transition: background .2s ease;
+}
+
+.dashboard-table tbody tr {
+    transition: background .2s ease;
+}
+
+.dashboard-table tbody tr:hover td {
+    background: #f8fbff;
+}
+
+/* APPLICATION NAME */
+.application-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 180px;
+}
+
+.application-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 19px;
+}
+
+.application-info strong {
+    display: block;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.application-info small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.table-secondary {
+    color: #64748b;
+}
+
+.technology-label {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* STATUS */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #e7f8ef;
+    color: #15803d;
+}
+
+.status-badge.development {
+    background: #fff7e8;
+    color: #b45309;
+}
+
+.status-badge.inactive {
+    background: #feecec;
+    color: #b91c1c;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* EMPTY STATE */
+.table-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 38px 15px;
+    text-align: center;
+}
+
+.empty-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 22px;
+}
+
+.table-empty strong {
+    color: #334155;
+    font-size: 13px;
+}
+
+.table-empty p {
+    margin: 7px 0 0;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* RESPONSIVE TABLE */
+@media (max-width: 600px) {
+    .recent-applications .panel-heading {
+        align-items: flex-start;
+    }
+
+    .dashboard-table {
+        min-width: 620px;
+    }
+}
+
+</style>
+{% endblock %}

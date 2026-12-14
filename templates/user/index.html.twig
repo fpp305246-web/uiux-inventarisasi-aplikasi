@@ -1,0 +1,302 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Manajemen Pengguna{% endblock %}
+
+{% block body %}
+<div class="user-page">
+
+    <div class="breadcrumb">
+        <span>Beranda</span>
+        <span>/</span>
+        <strong>Manajemen Pengguna</strong>
+    </div>
+
+    <div class="page-heading">
+        <div>
+            <h1>Manajemen Pengguna</h1>
+            <p>Kelola akun pengguna sistem inventarisasi aplikasi.</p>
+        </div>
+
+        <a href="{{ path('app_user_new') }}" class="add-button">
+            + Tambah Pengguna
+        </a>
+    </div>
+
+    <div class="user-card">
+        <div class="table-heading">
+            <h2>Daftar Pengguna</h2>
+            <span>{{ users|length }} pengguna terdaftar</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Pengguna</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ user.name }}</td>
+                            <td>{{ user.email }}</td>
+
+                            <td>
+                                {% if 'ROLE_ADMIN' in user.roles %}
+                                    Admin
+                                {% else %}
+                                    User
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if user.isActive %}
+                                    <span class="status active">Aktif</span>
+                                {% else %}
+                                    <span class="status inactive">Nonaktif</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="action-buttons">
+
+                                    <a
+                                        href="{{ path('app_user_edit', {id: user.id}) }}"
+                                        class="edit-button">
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ path('app_user_delete', {id: user.id}) }}"
+                                        onsubmit="return confirm('Yakin ingin menghapus pengguna ini?');">
+
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="{{ csrf_token('delete_user_' ~ user.id) }}">
+
+                                        <button type="submit" class="delete-button">
+                                            Hapus
+                                        </button>
+                                    </form>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ path('app_user_toggle_status', {id: user.id}) }}"
+                                        onsubmit="return confirm('Yakin ingin mengubah status pengguna ini?');">
+
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="{{ csrf_token('toggle_status_' ~ user.id) }}">
+
+                                        {% if user.isActive %}
+                                            <button type="submit" class="deactivate-button">
+                                                Nonaktifkan
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="activate-button">
+                                                Aktifkan
+                                            </button>
+                                        {% endif %}
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="empty">
+                                Belum ada pengguna terdaftar.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.user-page {
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: #64748b;
+}
+
+.add-button {
+    padding: 12px 18px;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.add-button:hover {
+    background: #1d4ed8;
+}
+
+.user-card {
+    padding: 25px;
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.table-heading h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.table-heading span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th, td {
+    padding: 15px;
+    border-bottom: 1px solid #e8edf4;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+    color: #64748b;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status.active {
+    background: #e7f8ef;
+    color: #15803d;
+}
+
+.status.inactive {
+    background: #feecec;
+    color: #b91c1c;
+}
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.action-buttons form {
+    margin: 0;
+}
+
+.edit-button,
+.delete-button,
+.activate-button,
+.deactivate-button {
+    display: inline-block;
+    padding: 7px 11px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-button {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.delete-button {
+    background: #feecec;
+    color: #dc2626;
+}
+
+.activate-button {
+    background: #e7f8ef;
+    color: #15803d;
+}
+
+.deactivate-button {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.empty {
+    text-align: center;
+    color: #64748b;
+}
+
+@media (max-width: 700px) {
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}

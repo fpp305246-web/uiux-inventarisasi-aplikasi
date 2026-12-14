@@ -1,0 +1,488 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Data Framework{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            font-size: 26px;
+            color: #1e293b;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .content-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar input, .toolbar select,
+        .form-group input, .form-group select,
+        .form-group textarea {
+            padding: 10px 12px;
+            border: 1px solid #dbe2ea;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .toolbar input:focus, .toolbar select:focus,
+        .form-group input:focus, .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3b82f6;
+        }
+
+        .toolbar input {
+            min-width: 230px;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 13px;
+        }
+
+        th {
+            color: #64748b;
+            background: #f8fafc;
+            font-weight: 700;
+        }
+
+        td {
+            color: #334155;
+        }
+
+        .type-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+        }
+
+        .action-buttons button {
+            border: none;
+            padding: 7px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .table-info {
+            margin-top: 17px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15,23,42,.5);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            padding: 25px;
+            margin: auto;
+            box-sizing: border-box;
+            box-shadow: 0 15px 40px rgba(0,0,0,.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #1e293b;
+        }
+
+        .close-modal {
+            border: none;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .content-card {
+                padding: 15px;
+            }
+
+            .toolbar input {
+                min-width: 100%;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-heading">
+    <h1>Data Framework</h1>
+    <p>Kelola daftar framework yang digunakan dalam pengembangan aplikasi.</p>
+</div>
+
+<div class="content-card">
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <input type="text" id="searchFramework"
+                   placeholder="Cari nama atau deskripsi...">
+
+            <select id="filterFrameworkType">
+                <option value="">Semua Jenis</option>
+                <option value="Backend">Backend</option>
+                <option value="Frontend">Frontend</option>
+                <option value="CSS Framework">CSS Framework</option>
+                <option value="Fullstack">Fullstack</option>
+            </select>
+
+            <button type="button" class="btn btn-secondary"
+                    onclick="resetFrameworkFilter()">Reset</button>
+        </div>
+
+        <button type="button" class="btn btn-primary"
+                onclick="openFrameworkModal()">+ Tambah Framework</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama Framework</th>
+                    <th>Jenis</th>
+                    <th>Deskripsi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="frameworkTable">
+                {% for framework in frameworks %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ framework.name }}</td>
+                        <td>
+                            <span class="type-badge">
+                                {{ framework.type }}
+                            </span>
+                        </td>
+                        <td>{{ framework.description }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button"
+                                        class="btn-edit"
+                                        data-edit-url="{{ path('app_framework_edit', {id: framework.id}) }}"
+                                        data-name="{{ framework.name }}"
+                                        data-type="{{ framework.type }}"
+                                        data-description="{{ framework.description }}"
+                                        onclick="editFramework(this)">
+                                    Edit
+                                </button>
+
+                                <form method="post"
+                                      action="{{ path('app_framework_delete', {id: framework.id}) }}"
+                                      data-turbo="false"
+                                      onsubmit="return confirm('Yakin ingin menghapus framework ini?')">
+                                    <button type="submit" class="btn-delete">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding:25px;">
+                            Belum ada data framework.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-info" id="frameworkCount">
+        Menampilkan {{ frameworks|length }} dari {{ frameworks|length }} framework
+    </div>
+</div>
+
+<div class="modal" id="frameworkModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="frameworkModalTitle">Tambah Framework</h2>
+            <button type="button" class="close-modal"
+                    onclick="closeFrameworkModal()">&times;</button>
+        </div>
+
+        <form id="frameworkForm"
+              method="post"
+              action="{{ path('app_framework_new') }}"
+              data-turbo="false">
+
+            <div class="form-group">
+                <label for="frameworkName">Nama Framework</label>
+                <input type="text" id="frameworkName" name="name"
+                       placeholder="Masukkan nama framework" required>
+            </div>
+
+            <div class="form-group">
+                <label for="frameworkType">Jenis Framework</label>
+                <select id="frameworkType" name="type" required>
+                    <option value="">Pilih jenis framework</option>
+                    <option value="Backend">Backend</option>
+                    <option value="Frontend">Frontend</option>
+                    <option value="CSS Framework">CSS Framework</option>
+                    <option value="Fullstack">Fullstack</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="frameworkDescription">Deskripsi</label>
+                <textarea id="frameworkDescription" name="description"
+                          placeholder="Masukkan deskripsi framework" required></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary"
+                        onclick="closeFrameworkModal()">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Memindahkan modal langsung ke body agar tidak terpengaruh
+        // oleh posisi sidebar atau container halaman.
+        const frameworkModal = document.getElementById('frameworkModal');
+
+        if (frameworkModal) {
+            document.body.appendChild(frameworkModal);
+        }
+
+        function openFrameworkModal() {
+            const form = document.getElementById('frameworkForm');
+
+            form.reset();
+            form.action = "{{ path('app_framework_new') }}";
+
+            document.getElementById('frameworkModalTitle').textContent =
+                'Tambah Framework';
+
+            document.getElementById('frameworkModal').classList.add('show');
+        }
+
+        function closeFrameworkModal() {
+            document.getElementById('frameworkModal').classList.remove('show');
+        }
+
+        function editFramework(button) {
+            const form = document.getElementById('frameworkForm');
+
+            form.action = button.dataset.editUrl;
+
+            document.getElementById('frameworkName').value =
+                button.dataset.name;
+
+            document.getElementById('frameworkType').value =
+                button.dataset.type || '';
+
+            document.getElementById('frameworkDescription').value =
+                button.dataset.description;
+
+            document.getElementById('frameworkModalTitle').textContent =
+                'Edit Framework';
+
+            document.getElementById('frameworkModal').classList.add('show');
+        }
+
+        function searchFrameworks() {
+            const keyword = document.getElementById('searchFramework')
+                .value.toLowerCase().trim();
+
+            const selectedType = document.getElementById('filterFrameworkType')
+                .value.toLowerCase();
+
+            const rows = document.querySelectorAll('#frameworkTable tr');
+
+            let visibleCount = 0;
+            let totalCount = 0;
+
+            rows.forEach(row => {
+                if (row.cells.length < 5) return;
+
+                totalCount++;
+
+                const name = row.cells[1].textContent.toLowerCase();
+                const type = row.cells[2].textContent.trim().toLowerCase();
+                const description = row.cells[3].textContent.toLowerCase();
+
+                const matchesSearch =
+                    name.includes(keyword) || description.includes(keyword);
+
+                const matchesType =
+                    selectedType === '' || type === selectedType;
+
+                const visible = matchesSearch && matchesType;
+
+                row.style.display = visible ? '' : 'none';
+
+                if (visible) visibleCount++;
+            });
+
+            document.getElementById('frameworkCount').textContent =
+                `Menampilkan ${visibleCount} dari ${totalCount} framework`;
+        }
+
+        function resetFrameworkFilter() {
+            document.getElementById('searchFramework').value = '';
+            document.getElementById('filterFrameworkType').value = '';
+
+            searchFrameworks();
+        }
+
+        document.getElementById('searchFramework')
+            .addEventListener('input', searchFrameworks);
+
+        document.getElementById('filterFrameworkType')
+            .addEventListener('change', searchFrameworks);
+
+        document.getElementById('frameworkModal')
+            .addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeFrameworkModal();
+                }
+            });
+
+        searchFrameworks();
+    </script>
+{% endblock %}

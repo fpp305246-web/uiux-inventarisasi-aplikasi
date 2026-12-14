@@ -1,0 +1,539 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Data Kategori Aplikasi{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            font-size: 25px;
+            color: #1e293b;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 23px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .table-toolbar h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input, .form-input, .filter-select {
+            padding: 10px 13px;
+            border: 1px solid #dbe2ea;
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-input { width: 260px; }
+
+        .filter-select {
+            background: white;
+            color: #475569;
+        }
+
+        .search-input:focus,
+        .form-input:focus,
+        .filter-select:focus {
+            border-color: #2563eb;
+        }
+
+        .btn-reset {
+            padding: 10px 16px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #dbe2ea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-reset:hover { background: #e2e8f0; }
+
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            text-align: left;
+            padding: 15px 13px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 16px 13px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .category-name {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit, .btn-delete {
+            border: none;
+            padding: 7px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .btn-delete {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .btn-edit:hover { background: #dbeafe; }
+        .btn-delete:hover { background: #fee2e2; }
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-header h2 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .close-modal {
+            border: none;
+            background: none;
+            font-size: 25px;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .form-group { margin-bottom: 17px; }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        .form-input {
+            width: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 23px;
+        }
+
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .page-heading,
+            .table-toolbar,
+            .table-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filter-group { width: 100%; }
+            .search-input { width: 100%; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="page-heading">
+    <div>
+        <h1>Data Kategori Aplikasi</h1>
+        <p>Kelola kategori aplikasi Enterprise dan Government.</p>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="openModal()">
+        + Tambah Kategori
+    </button>
+</div>
+
+<div class="content-card">
+
+    <div class="table-toolbar">
+        <h3>Daftar Kategori</h3>
+
+        <div class="filter-group">
+            <input type="text"
+                   id="searchCategory"
+                   class="search-input"
+                   placeholder="Cari kategori...">
+
+            <select id="filterStatus" class="filter-select">
+                <option value="">Semua Status</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Tidak Aktif">Tidak Aktif</option>
+            </select>
+
+            <button type="button"
+                    class="btn-reset"
+                    onclick="resetCategoryFilter()">
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th width="7%">No</th>
+                    <th width="22%">Nama Kategori</th>
+                    <th>Deskripsi</th>
+                    <th width="15%">Status</th>
+                    <th width="17%">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="categoryTable">
+                {% for category in categories %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td class="category-name">
+                            {{ category.name }}
+                        </td>
+
+                        <td>{{ category.description }}</td>
+
+                        <td>
+                            <span class="status-badge {{ category.status == 'Aktif' ? 'status-active' : 'status-inactive' }}">
+                                {{ category.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <button
+                                    type="button"
+                                    class="btn-edit"
+                                    data-name="{{ category.name }}"
+                                    data-description="{{ category.description }}"
+                                    data-status="{{ category.status }}"
+                                    data-edit-url="{{ path('app_category_edit', {id: category.id}) }}"
+                                    onclick="editCategory(this)">
+                                    Edit
+                                </button>
+
+                                <form method="post"
+                                      action="{{ path('app_category_delete', {id: category.id}) }}"
+                                      data-turbo="false"
+                                      onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
+
+                                    <button type="submit" class="btn-delete">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding:25px;">
+                            Belum ada data kategori.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span id="categoryCount">
+            Menampilkan {{ categories|length }} dari {{ categories|length }} kategori
+        </span>
+
+        <span>Data kategori aplikasi</span>
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="categoryModal">
+    <div class="modal">
+
+        <div class="modal-header">
+            <h2 id="modalTitle">Tambah Kategori</h2>
+
+            <button type="button"
+                    class="close-modal"
+                    onclick="closeModal()">
+                &times;
+            </button>
+        </div>
+
+        <form id="categoryForm"
+              method="post"
+              action="{{ path('app_category_new') }}"
+              data-turbo="false">
+
+            <div class="form-group">
+                <label>Nama Kategori</label>
+
+                <select id="categoryName"
+                        name="name"
+                        class="form-input"
+                        required>
+                    <option value="">Pilih Kategori</option>
+                    <option value="Enterprise">Enterprise</option>
+                    <option value="Government">Government</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Deskripsi</label>
+
+                <textarea id="categoryDescription"
+                          name="description"
+                          class="form-input"
+                          placeholder="Masukkan deskripsi kategori"
+                          required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Status Kategori</label>
+
+                <select id="categoryStatus"
+                        name="status"
+                        class="form-input"
+                        required>
+                    <option value="Aktif">Aktif</option>
+                    <option value="Tidak Aktif">Tidak Aktif</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="closeModal()">
+                    Batal
+                </button>
+
+                <button type="submit" class="btn-primary">
+                    Simpan
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal() {
+        const form = document.getElementById('categoryForm');
+
+        form.reset();
+        form.action = "{{ path('app_category_new') }}";
+
+        document.getElementById('modalTitle').textContent = 'Tambah Kategori';
+        document.getElementById('categoryModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('categoryModal').classList.remove('show');
+    }
+
+    function editCategory(button) {
+        const form = document.getElementById('categoryForm');
+
+        form.action = button.dataset.editUrl;
+
+        document.getElementById('categoryName').value = button.dataset.name;
+        document.getElementById('categoryDescription').value = button.dataset.description;
+        document.getElementById('categoryStatus').value = button.dataset.status;
+
+        document.getElementById('modalTitle').textContent = 'Edit Kategori';
+        document.getElementById('categoryModal').classList.add('show');
+    }
+
+    function searchCategories() {
+        const keyword = document.getElementById('searchCategory').value.toLowerCase().trim();
+        const selectedStatus = document.getElementById('filterStatus').value.toLowerCase();
+
+        const rows = document.querySelectorAll('#categoryTable tr');
+        let visibleCount = 0;
+        let totalCount = 0;
+
+        rows.forEach(row => {
+            if (row.cells.length < 5) return;
+
+            totalCount++;
+
+            const name = row.cells[1].textContent.toLowerCase();
+            const description = row.cells[2].textContent.toLowerCase();
+            const status = row.cells[3].textContent.trim().toLowerCase();
+
+            const matchesSearch =
+                name.includes(keyword) || description.includes(keyword);
+
+            const matchesStatus =
+                selectedStatus === '' || status === selectedStatus;
+
+            const isVisible = matchesSearch && matchesStatus;
+
+            row.style.display = isVisible ? '' : 'none';
+
+            if (isVisible) visibleCount++;
+        });
+
+        document.getElementById('categoryCount').textContent =
+            `Menampilkan ${visibleCount} dari ${totalCount} kategori`;
+    }
+
+    function resetCategoryFilter() {
+        document.getElementById('searchCategory').value = '';
+        document.getElementById('filterStatus').value = '';
+
+        searchCategories();
+    }
+
+    document.getElementById('searchCategory')
+        .addEventListener('input', searchCategories);
+
+    document.getElementById('filterStatus')
+        .addEventListener('change', searchCategories);
+
+    document.getElementById('categoryModal')
+        .addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+</script>
+
+{% endblock %}

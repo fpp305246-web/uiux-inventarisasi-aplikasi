@@ -1,0 +1,679 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Data Database{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-heading {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:15px;
+            margin-bottom:25px;
+        }
+
+        .page-heading h1 {
+            margin:0 0 8px;
+            font-size:26px;
+            color:#1e293b;
+        }
+
+        .page-heading p {
+            margin:0;
+            color:#64748b;
+            font-size:14px;
+        }
+
+        .content-card {
+            background:white;
+            padding:24px;
+            border-radius:12px;
+            box-shadow:0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .toolbar {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            flex-wrap:wrap;
+            margin-bottom:20px;
+        }
+
+        .filter-group {
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding:10px 13px;
+            border:1px solid #e2e8f0;
+            border-radius:8px;
+            font-size:13px;
+            outline:none;
+        }
+
+        .toolbar input {
+            min-width:230px;
+        }
+
+        .toolbar input:focus,
+        .toolbar select:focus,
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color:#2563eb;
+        }
+
+        .btn-primary {
+            background:#2563eb;
+            color:white;
+            border:none;
+            padding:10px 16px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:13px;
+            font-weight:600;
+        }
+
+        .btn-primary:hover {
+            background:#1d4ed8;
+        }
+
+        .btn-reset {
+            padding:10px 16px;
+            background:#f1f5f9;
+            color:#475569;
+            border:1px solid #e2e8f0;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:13px;
+        }
+
+        .table-wrapper {
+            width:100%;
+            overflow-x:auto;
+        }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            min-width:700px;
+        }
+
+        th, td {
+            padding:14px;
+            text-align:left;
+            border-bottom:1px solid #e2e8f0;
+            font-size:13px;
+        }
+
+        th {
+            background:#f8fafc;
+            color:#475569;
+            font-weight:600;
+        }
+
+        td {
+            color:#475569;
+        }
+
+        .database-name {
+            color:#1e293b;
+            font-weight:600;
+        }
+
+        .badge-type {
+            display:inline-block;
+            background:#eff6ff;
+            color:#2563eb;
+            padding:5px 10px;
+            border-radius:20px;
+            font-size:11px;
+            font-weight:600;
+        }
+
+        .action-buttons {
+            display:flex;
+            gap:8px;
+        }
+
+        .action-btn {
+            border:none;
+            padding:7px 11px;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:12px;
+        }
+
+        .edit-btn {
+            background:#eff6ff;
+            color:#2563eb;
+        }
+
+        .delete-btn {
+            background:#fef2f2;
+            color:#dc2626;
+        }
+
+        .table-footer {
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+            margin-top:20px;
+            color:#64748b;
+            font-size:13px;
+        }
+
+        .modal {
+            display:none;
+            position:fixed;
+            inset:0;
+            background:rgba(15,23,42,.5);
+            justify-content:center;
+            align-items:center;
+            z-index:2000;
+            padding:20px;
+        }
+
+        .modal.show {
+            display:flex;
+        }
+
+        .modal-content {
+            background:white;
+            padding:25px;
+            border-radius:12px;
+            width:100%;
+            max-width:450px;
+        }
+
+        .modal-header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:22px;
+        }
+
+        .modal-content h2 {
+            margin:0;
+            font-size:20px;
+            color:#1e293b;
+        }
+
+        .close-modal {
+            border:none;
+            background:none;
+            font-size:25px;
+            color:#64748b;
+            cursor:pointer;
+        }
+
+        .form-group {
+            margin-bottom:17px;
+        }
+
+        .form-group label {
+            display:block;
+            margin-bottom:8px;
+            font-size:13px;
+            font-weight:600;
+            color:#475569;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width:100%;
+            padding:10px 12px;
+            border:1px solid #cbd5e1;
+            border-radius:8px;
+            box-sizing:border-box;
+            font-size:13px;
+            font-family:Arial,sans-serif;
+            outline:none;
+        }
+
+        .form-group textarea {
+            min-height:85px;
+            resize:vertical;
+        }
+
+        .modal-actions {
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+            margin-top:22px;
+        }
+
+        .btn-cancel {
+            padding:10px 16px;
+            border:1px solid #cbd5e1;
+            background:white;
+            color:#475569;
+            border-radius:8px;
+            cursor:pointer;
+        }
+
+        .empty-message {
+            text-align:center;
+            color:#64748b;
+            padding:25px;
+            font-size:13px;
+        }
+
+        @media(max-width:700px) {
+            .page-heading,
+            .toolbar,
+            .table-footer {
+                align-items:flex-start;
+                flex-direction:column;
+            }
+
+            .filter-group {
+                width:100%;
+            }
+
+            .toolbar input {
+                min-width:0;
+                width:100%;
+            }
+
+            .content-card {
+                padding:16px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-heading">
+    <div>
+        <h1>Data Database</h1>
+        <p>Kelola daftar database yang digunakan dalam aplikasi perusahaan.</p>
+    </div>
+
+    <button class="btn-primary" onclick="openDatabaseModal()">
+        + Tambah Database
+    </button>
+</div>
+
+<div class="content-card">
+    <div class="toolbar">
+        <div class="filter-group">
+            <input
+                type="text"
+                id="searchDatabase"
+                placeholder="Cari nama database..."
+            >
+
+            <select id="filterType">
+                <option value="">Semua Jenis</option>
+                <option value="Relasional">Relasional</option>
+                <option value="NoSQL">NoSQL</option>
+            </select>
+
+            <button type="button" class="btn-reset"
+                    onclick="resetDatabaseFilter()">
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th width="8%">No</th>
+                    <th width="20%">Nama Database</th>
+                    <th width="20%">Jenis Database</th>
+                    <th>Deskripsi</th>
+                    <th width="17%">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="databaseTable">
+                <tr data-type="Relasional">
+                    <td>1</td>
+                    <td class="database-name">MySQL</td>
+                    <td><span class="badge-type">Relasional</span></td>
+                    <td>Database relasional untuk penyimpanan data aplikasi.</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit-btn"
+                                    onclick="editDatabase(this)">Edit</button>
+                            <button class="action-btn delete-btn"
+                                    onclick="deleteDatabase(this)">Hapus</button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr data-type="Relasional">
+                    <td>2</td>
+                    <td class="database-name">PostgreSQL</td>
+                    <td><span class="badge-type">Relasional</span></td>
+                    <td>Database relasional dengan fitur pengelolaan data kompleks.</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit-btn"
+                                    onclick="editDatabase(this)">Edit</button>
+                            <button class="action-btn delete-btn"
+                                    onclick="deleteDatabase(this)">Hapus</button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr data-type="Relasional">
+                    <td>3</td>
+                    <td class="database-name">MariaDB</td>
+                    <td><span class="badge-type">Relasional</span></td>
+                    <td>Database relasional yang kompatibel dengan MySQL.</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit-btn"
+                                    onclick="editDatabase(this)">Edit</button>
+                            <button class="action-btn delete-btn"
+                                    onclick="deleteDatabase(this)">Hapus</button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr data-type="NoSQL">
+                    <td>4</td>
+                    <td class="database-name">MongoDB</td>
+                    <td><span class="badge-type">NoSQL</span></td>
+                    <td>Database berbasis dokumen untuk data fleksibel.</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit-btn"
+                                    onclick="editDatabase(this)">Edit</button>
+                            <button class="action-btn delete-btn"
+                                    onclick="deleteDatabase(this)">Hapus</button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr data-type="Relasional">
+                    <td>5</td>
+                    <td class="database-name">SQLite</td>
+                    <td><span class="badge-type">Relasional</span></td>
+                    <td>Database ringan yang tersimpan dalam satu file.</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit-btn"
+                                    onclick="editDatabase(this)">Edit</button>
+                            <button class="action-btn delete-btn"
+                                    onclick="deleteDatabase(this)">Hapus</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p id="emptyMessage" class="empty-message" style="display:none;">
+        Data database tidak ditemukan.
+    </p>
+
+    <div class="table-footer">
+        <span id="databaseCount">Menampilkan 5 dari 5 database</span>
+        <span>Data database aplikasi</span>
+    </div>
+</div>
+
+<div class="modal" id="databaseModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Tambah Database</h2>
+            <button type="button" class="close-modal"
+                    onclick="closeDatabaseModal()">&times;</button>
+        </div>
+
+        <form id="databaseForm">
+            <div class="form-group">
+                <label for="databaseName">Nama Database</label>
+                <input type="text" id="databaseName"
+                       placeholder="Contoh: MySQL" required>
+            </div>
+
+            <div class="form-group">
+                <label for="databaseType">Jenis Database</label>
+                <select id="databaseType" required>
+                    <option value="Relasional">Relasional</option>
+                    <option value="NoSQL">NoSQL</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="databaseDescription">Deskripsi</label>
+                <textarea id="databaseDescription"
+                          placeholder="Masukkan deskripsi database"
+                          required></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel"
+                        onclick="closeDatabaseModal()">Batal</button>
+
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        function initDatabasePage() {
+            const table = document.getElementById('databaseTable');
+            const form = document.getElementById('databaseForm');
+
+            if (!table || !form || form.dataset.initialized === 'true') {
+                return;
+            }
+
+            form.dataset.initialized = 'true';
+
+            let selectedDatabaseRow = null;
+
+            const modal = document.getElementById('databaseModal');
+            const searchInput = document.getElementById('searchDatabase');
+            const filterInput = document.getElementById('filterType');
+            const emptyMessage = document.getElementById('emptyMessage');
+            const countElement = document.getElementById('databaseCount');
+
+            function updateDatabaseTable() {
+                const rows = Array.from(table.querySelectorAll('tr'));
+                let number = 1;
+                let visible = 0;
+
+                rows.forEach(row => {
+                    if (row.style.display === 'none') return;
+
+                    row.cells[0].textContent = number++;
+                    visible++;
+                });
+
+                countElement.textContent =
+                    `Menampilkan ${visible} dari ${rows.length} database`;
+
+                emptyMessage.style.display = visible === 0 ? 'block' : 'none';
+            }
+
+            function filterDatabase() {
+                const keyword = searchInput.value.toLowerCase().trim();
+                const selectedType = filterInput.value;
+
+                table.querySelectorAll('tr').forEach(row => {
+                    const name = row.cells[1].textContent.toLowerCase();
+                    const description = row.cells[3].textContent.toLowerCase();
+                    const type = row.dataset.type;
+
+                    const matchesSearch =
+                        name.includes(keyword) || description.includes(keyword);
+
+                    const matchesType =
+                        !selectedType || type === selectedType;
+
+                    row.style.display =
+                        matchesSearch && matchesType ? '' : 'none';
+                });
+
+                updateDatabaseTable();
+            }
+
+            window.openDatabaseModal = function() {
+                selectedDatabaseRow = null;
+                form.reset();
+
+                document.getElementById('modalTitle').textContent =
+                    'Tambah Database';
+
+                document.getElementById('databaseType').value = 'Relasional';
+
+                modal.classList.add('show');
+            };
+
+            window.closeDatabaseModal = function() {
+                modal.classList.remove('show');
+            };
+
+            window.editDatabase = function(button) {
+                selectedDatabaseRow = button.closest('tr');
+
+                document.getElementById('modalTitle').textContent =
+                    'Edit Database';
+
+                document.getElementById('databaseName').value =
+                    selectedDatabaseRow.cells[1].textContent;
+
+                document.getElementById('databaseType').value =
+                    selectedDatabaseRow.dataset.type;
+
+                document.getElementById('databaseDescription').value =
+                    selectedDatabaseRow.cells[3].textContent;
+
+                modal.classList.add('show');
+            };
+
+            window.deleteDatabase = function(button) {
+                if (confirm('Apakah kamu yakin ingin menghapus database ini?')) {
+                    button.closest('tr').remove();
+                    filterDatabase();
+                }
+            };
+
+            window.resetDatabaseFilter = function() {
+                searchInput.value = '';
+                filterInput.value = '';
+                filterDatabase();
+            };
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const name =
+                    document.getElementById('databaseName').value.trim();
+
+                const type =
+                    document.getElementById('databaseType').value;
+
+                const description =
+                    document.getElementById('databaseDescription').value.trim();
+
+                if (!name || !type || !description) {
+                    alert('Semua kolom wajib diisi!');
+                    return;
+                }
+
+                const duplicate = Array.from(table.querySelectorAll('tr')).some(row => {
+                    const sameName =
+                        row.cells[1].textContent.trim().toLowerCase() === name.toLowerCase();
+
+                    return sameName && row !== selectedDatabaseRow;
+                });
+
+                if (duplicate) {
+                    alert('Nama database tersebut sudah tersedia!');
+                    return;
+                }
+
+                if (selectedDatabaseRow) {
+                    selectedDatabaseRow.dataset.type = type;
+                    selectedDatabaseRow.cells[1].textContent = name;
+                    selectedDatabaseRow.cells[2].querySelector('.badge-type').textContent = type;
+                    selectedDatabaseRow.cells[3].textContent = description;
+                } else {
+                    const row = table.insertRow();
+
+                    row.dataset.type = type;
+
+                    const numberCell = row.insertCell();
+                    const nameCell = row.insertCell();
+                    const typeCell = row.insertCell();
+                    const descriptionCell = row.insertCell();
+                    const actionCell = row.insertCell();
+
+                    numberCell.textContent = '';
+
+                    nameCell.className = 'database-name';
+                    nameCell.textContent = name;
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge-type';
+                    badge.textContent = type;
+                    typeCell.appendChild(badge);
+
+                    descriptionCell.textContent = description;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'action-buttons';
+
+                    const editButton = document.createElement('button');
+                    editButton.type = 'button';
+                    editButton.className = 'action-btn edit-btn';
+                    editButton.textContent = 'Edit';
+                    editButton.onclick = function() {
+                        window.editDatabase(this);
+                    };
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'button';
+                    deleteButton.className = 'action-btn delete-btn';
+                    deleteButton.textContent = 'Hapus';
+                    deleteButton.onclick = function() {
+                        window.deleteDatabase(this);
+                    };
+
+                    actions.append(editButton, deleteButton);
+                    actionCell.appendChild(actions);
+                }
+
+                selectedDatabaseRow = null;
+                form.reset();
+
+                window.closeDatabaseModal();
+                filterDatabase();
+            });
+
+            searchInput.addEventListener('input', filterDatabase);
+            filterInput.addEventListener('change', filterDatabase);
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    window.closeDatabaseModal();
+                }
+            });
+
+            updateDatabaseTable();
+        }
+
+        document.addEventListener('DOMContentLoaded', initDatabasePage);
+        document.addEventListener('turbo:load', initDatabasePage);
+        window.addEventListener('pageshow', initDatabasePage);
+    </script>
+{% endblock %}

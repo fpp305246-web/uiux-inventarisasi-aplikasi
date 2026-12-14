@@ -1,0 +1,423 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Data Bahasa Pemrograman{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-heading {
+            display:flex; justify-content:space-between; align-items:center;
+            gap:15px; margin-bottom:25px;
+        }
+        .page-heading h1 { margin:0 0 8px; font-size:25px; color:#1e293b; }
+        .page-heading p { margin:0; color:#64748b; font-size:14px; }
+
+        .btn-primary {
+            background:#2563eb; color:white; border:0; padding:11px 18px;
+            border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;
+        }
+        .btn-primary:hover { background:#1d4ed8; }
+
+        .content-card {
+            background:white; border-radius:12px; padding:23px;
+            box-shadow:0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .table-toolbar {
+            display:flex; justify-content:space-between; align-items:center;
+            gap:15px; margin-bottom:20px;
+        }
+        .table-toolbar h3 { margin:0; font-size:17px; }
+
+        .filter-group {
+            display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        }
+
+        .search-input, .form-input, .filter-select {
+            padding:10px 13px; border:1px solid #dbe2ea;
+            border-radius:8px; outline:none; font-size:13px;
+        }
+        .search-input { width:250px; }
+        .filter-select { background:white; color:#475569; }
+
+        .search-input:focus, .form-input:focus, .filter-select:focus {
+            border-color:#2563eb;
+        }
+
+        .btn-reset {
+            padding:10px 16px; background:#f1f5f9; color:#475569;
+            border:1px solid #dbe2ea; border-radius:8px; cursor:pointer;
+        }
+
+        .table-wrapper { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; min-width:700px; }
+
+        th {
+            background:#f8fafc; color:#64748b; font-size:12px;
+            text-align:left; padding:15px 13px; font-weight:600;
+        }
+
+        td {
+            padding:16px 13px; border-bottom:1px solid #edf0f4;
+            font-size:13px; color:#475569;
+        }
+
+        .language-name { color:#1e293b; font-weight:600; }
+
+        .type-badge {
+            display:inline-block; padding:5px 10px; background:#eff6ff;
+            color:#2563eb; border-radius:20px; font-size:11px; font-weight:600;
+        }
+
+        .action-buttons { display:flex; gap:8px; }
+
+        .btn-edit, .btn-delete {
+            border:0; padding:7px 11px; border-radius:6px;
+            font-size:12px; cursor:pointer;
+        }
+        .btn-edit { background:#eff6ff; color:#2563eb; }
+        .btn-delete { background:#fef2f2; color:#dc2626; }
+
+        .table-footer {
+            display:flex; justify-content:space-between;
+            margin-top:20px; color:#64748b; font-size:13px;
+        }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            display:none;
+            position:fixed;
+            top:0;
+            left:0;
+            width:100vw;
+            height:100vh;
+            background:rgba(15,23,42,.5);
+            z-index:99999;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+            box-sizing:border-box;
+        }
+
+        .modal-overlay.show {
+            display:flex;
+        }
+
+        /* KOTAK FORM MODAL */
+        .language-modal-content {
+            display:block;
+            position:relative;
+            background:white;
+            width:100%;
+            max-width:480px;
+            max-height:90vh;
+            overflow-y:auto;
+            border-radius:12px;
+            padding:25px;
+            margin:auto;
+            box-sizing:border-box;
+            box-shadow:0 15px 40px rgba(0,0,0,.15);
+        }
+
+        .modal-header {
+            display:flex; justify-content:space-between;
+            align-items:center; margin-bottom:22px;
+        }
+
+        .modal-header h2 {
+            font-size:19px; margin:0; color:#1e293b;
+        }
+
+        .close-modal {
+            border:0; background:none; font-size:25px;
+            color:#64748b; cursor:pointer;
+        }
+
+        .form-group { margin-bottom:17px; }
+
+        .form-group label {
+            display:block; font-size:13px; font-weight:600;
+            margin-bottom:8px; color:#334155;
+        }
+
+        .form-input {
+            width:100%;
+            font-family:Arial,sans-serif;
+            box-sizing:border-box;
+        }
+
+        textarea.form-input {
+            resize:vertical;
+            min-height:85px;
+        }
+
+        .modal-actions {
+            display:flex; justify-content:flex-end;
+            gap:10px; margin-top:23px;
+        }
+
+        .btn-cancel {
+            background:#f1f5f9; color:#475569; border:0;
+            padding:10px 17px; border-radius:8px; cursor:pointer;
+        }
+
+        @media(max-width:600px) {
+            .page-heading, .table-toolbar, .table-footer {
+                align-items:flex-start; flex-direction:column;
+            }
+            .filter-group { width:100%; }
+            .search-input { width:100%; }
+            .content-card { padding:15px; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-heading">
+    <div>
+        <h1>Data Bahasa Pemrograman</h1>
+        <p>Kelola daftar bahasa pemrograman yang digunakan dalam aplikasi.</p>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="openLanguageModal()">
+        + Tambah Bahasa
+    </button>
+</div>
+
+<div class="content-card">
+    <div class="table-toolbar">
+        <h3>Daftar Bahasa Pemrograman</h3>
+
+        <div class="filter-group">
+            <input type="text" id="searchLanguage"
+                   class="search-input" placeholder="Cari bahasa pemrograman...">
+
+            <select id="filterLanguageType" class="filter-select">
+                <option value="">Semua Jenis</option>
+                <option value="Backend">Backend</option>
+                <option value="Frontend">Frontend</option>
+                <option value="General Purpose">General Purpose</option>
+            </select>
+
+            <button type="button" class="btn-reset"
+                    onclick="resetLanguageFilter()">Reset</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th width="8%">No</th>
+                    <th width="23%">Nama Bahasa</th>
+                    <th width="22%">Jenis</th>
+                    <th>Deskripsi</th>
+                    <th width="17%">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="languageTable">
+                {% for language in languages %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="language-name">{{ language.name }}</td>
+                        <td>
+                            <span class="type-badge">{{ language.type }}</span>
+                        </td>
+                        <td>{{ language.description }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button"
+                                        class="btn-edit"
+                                        data-edit-url="{{ path('app_programming_language_edit', {id: language.id}) }}"
+                                        data-name="{{ language.name }}"
+                                        data-type="{{ language.type }}"
+                                        data-description="{{ language.description }}"
+                                        onclick="editLanguage(this)">
+                                    Edit
+                                </button>
+
+                                <form method="post"
+                                      action="{{ path('app_programming_language_delete', {id: language.id}) }}"
+                                      data-turbo="false"
+                                      onsubmit="return confirm('Apakah kamu yakin ingin menghapus bahasa ini?')">
+                                    <button type="submit" class="btn-delete">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding:25px;">
+                            Belum ada data bahasa pemrograman.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span id="languageCount">
+            Menampilkan {{ languages|length }} dari {{ languages|length }} bahasa
+        </span>
+        <span>Data bahasa pemrograman aplikasi</span>
+    </div>
+</div>
+
+<div class="modal-overlay" id="languageModal">
+    <div class="language-modal-content">
+        <div class="modal-header">
+            <h2 id="languageModalTitle">Tambah Bahasa</h2>
+            <button type="button" class="close-modal"
+                    onclick="closeLanguageModal()">&times;</button>
+        </div>
+
+        <form id="languageForm"
+              method="post"
+              action="{{ path('app_programming_language_new') }}"
+              data-turbo="false">
+
+            <div class="form-group">
+                <label for="languageName">Nama Bahasa Pemrograman</label>
+                <input type="text" id="languageName" name="name"
+                       class="form-input" placeholder="Contoh: PHP" required>
+            </div>
+
+            <div class="form-group">
+                <label for="languageType">Jenis Bahasa</label>
+                <select id="languageType" name="type" class="form-input" required>
+                    <option value="">Pilih jenis bahasa</option>
+                    <option value="Backend">Backend</option>
+                    <option value="Frontend">Frontend</option>
+                    <option value="General Purpose">General Purpose</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="languageDescription">Deskripsi</label>
+                <textarea id="languageDescription" name="description"
+                          class="form-input"
+                          placeholder="Masukkan deskripsi bahasa" required></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel"
+                        onclick="closeLanguageModal()">Batal</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('languageModal');
+
+            // Pindahkan modal langsung ke body agar tidak terpengaruh
+            // oleh container utama, sidebar, atau elemen induk lainnya.
+            if (modal && modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+        });
+
+        function openLanguageModal() {
+            const form = document.getElementById('languageForm');
+
+            form.reset();
+            form.action = "{{ path('app_programming_language_new') }}";
+
+            document.getElementById('languageModalTitle').textContent =
+                'Tambah Bahasa';
+
+            document.getElementById('languageModal').classList.add('show');
+        }
+
+        function closeLanguageModal() {
+            document.getElementById('languageModal').classList.remove('show');
+        }
+
+        function editLanguage(button) {
+            const form = document.getElementById('languageForm');
+
+            form.action = button.dataset.editUrl;
+
+            document.getElementById('languageName').value =
+                button.dataset.name;
+
+            document.getElementById('languageType').value =
+                button.dataset.type;
+
+            document.getElementById('languageDescription').value =
+                button.dataset.description;
+
+            document.getElementById('languageModalTitle').textContent =
+                'Edit Bahasa';
+
+            document.getElementById('languageModal').classList.add('show');
+        }
+
+        function searchLanguages() {
+            const keyword = document.getElementById('searchLanguage')
+                .value.toLowerCase().trim();
+
+            const selectedType = document.getElementById('filterLanguageType')
+                .value.toLowerCase();
+
+            const rows = document.querySelectorAll('#languageTable tr');
+
+            let visibleCount = 0;
+            let totalCount = 0;
+
+            rows.forEach(row => {
+                if (row.cells.length < 5) return;
+
+                totalCount++;
+
+                const name = row.cells[1].textContent.toLowerCase();
+                const type = row.cells[2].textContent.trim().toLowerCase();
+                const description = row.cells[3].textContent.toLowerCase();
+
+                const matchesSearch =
+                    name.includes(keyword) || description.includes(keyword);
+
+                const matchesType =
+                    selectedType === '' || type === selectedType;
+
+                const visible = matchesSearch && matchesType;
+
+                row.style.display = visible ? '' : 'none';
+
+                if (visible) visibleCount++;
+            });
+
+            document.getElementById('languageCount').textContent =
+                `Menampilkan ${visibleCount} dari ${totalCount} bahasa`;
+        }
+
+        function resetLanguageFilter() {
+            document.getElementById('searchLanguage').value = '';
+            document.getElementById('filterLanguageType').value = '';
+            searchLanguages();
+        }
+
+        document.getElementById('searchLanguage')
+            .addEventListener('input', searchLanguages);
+
+        document.getElementById('filterLanguageType')
+            .addEventListener('change', searchLanguages);
+
+        document.getElementById('languageModal')
+            .addEventListener('click', function(e) {
+                if (e.target === this) closeLanguageModal();
+            });
+
+        searchLanguages();
+    </script>
+{% endblock %}
